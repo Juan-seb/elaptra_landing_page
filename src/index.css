@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Default theme (ELAPTRA). src/theme/theme.js overwrites these on load from two brand colors.
+     This is the ONLY place in the project where hex colors may be written. */
+  :root {
+    --brand: #061C45;
+    --accent: #07E9C8;
+    --bg: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface-alt: #F5F6F8;
+    --surface-tint: #EBEDF0;
+    --border: #DCDFE5;
+    --border-strong: #BEC4CF;
+    --text: #061C45;
+    --text-muted: #4C5C79;
+    --primary: #061C45;
+    --on-primary: #FFFFFF;
+    --accent-soft: #DCFCF7;
+    --accent-text: #047E6C;
+    --on-accent: #061C45;
+    --focus: #047E6C;
+    --dark-bg: #061C45;
+    --dark-surface: #1A2E54;
+    --dark-border: #334566;
+    --dark-text: #FFFFFF;
+    --dark-muted: #B9BFCB;
+    --accent-on-dark: #07E9C8;
+    --hero-glow: #063555;
+    --shadow-rgb: 6, 28, 69;
+    --danger: #B42318;
+    --btn-bg: var(--primary);
+    --btn-fg: var(--on-primary);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas font-body text-base text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-head;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  /* A dark section re-points the tokens, so the same components work inside it. */
+  .on-dark {
+    --bg: var(--dark-bg);
+    --surface: var(--dark-surface);
+    --border: var(--dark-border);
+    --text: var(--dark-text);
+    --text-muted: var(--dark-muted);
+    --accent-text: var(--accent-on-dark);
+    --accent-soft: var(--dark-border);
+    --focus: var(--accent-on-dark);
+    --btn-bg: var(--accent);
+    --btn-fg: var(--on-accent);
+    background-color: var(--dark-bg);
+    color: var(--dark-text);
+  }
+
+  .skip {
+    position: absolute;
+    left: 8px;
+    top: -64px;
+    z-index: 100;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .skip:focus {
+    top: 8px;
+  }
+}

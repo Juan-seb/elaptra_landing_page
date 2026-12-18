@@ -1,0 +1,20 @@
+// ES copy: faq. Same keys in the other language folder.
+export default {
+  "faq.eyebrow": "Preguntas frecuentes",
+  "faq.h2": "Lo que suelen preguntarnos",
+  "faq.lead": "Si no ves tu duda, escríbenos.",
+  "faq.q1": "¿Necesito tener mis datos ordenados para empezar?",
+  "faq.a1": "No. El diagnóstico revisa en qué estado están y qué hace falta antes de construir.",
+  "faq.q2": "¿Mis datos salen de mi empresa?",
+  "faq.a2": "Lo definimos contigo: qué datos se envían a un modelo, cómo se ocultan y qué queda registrado. También podemos evaluar opciones que mantengan los datos dentro de tu infraestructura.",
+  "faq.q3": "¿Cuánto tarda un piloto?",
+  "faq.a3": "Entre 6 y 8 semanas desde que aprobamos el alcance, para un proceso concreto.",
+  "faq.q4": "¿Qué incluyen los precios?",
+  "faq.a4": "El alcance definido por escrito. Los precios no incluyen IVA. Los cambios de alcance se cotizan aparte, por horas.",
+  "faq.q5": "¿Y si el piloto no da el resultado esperado?",
+  "faq.a5": "Acordamos una métrica de éxito antes de empezar. Si no se cumple, lo revisamos contigo y tú decides si ajustamos o paramos. El diagnóstico se abona al piloto.",
+  "faq.q6": "¿Trabajan con empresas fuera de Bogotá?",
+  "faq.a6": "Sí. Trabajamos de forma remota con empresas de todo Colombia.",
+  "faq.q7": "¿Qué modelos de IA usan?",
+  "faq.a7": "El que mejor encaje con tu caso y tu presupuesto. No dependemos de un solo proveedor.",
+}

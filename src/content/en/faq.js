@@ -1,0 +1,20 @@
+// EN copy: faq. Same keys in the other language folder.
+export default {
+  "faq.eyebrow": "FAQ",
+  "faq.h2": "What people usually ask us",
+  "faq.lead": "If you do not see your question, write to us.",
+  "faq.q1": "Do I need my data in order to start?",
+  "faq.a1": "No. The assessment reviews what state it is in and what is needed before we build.",
+  "faq.q2": "Does my data leave my company?",
+  "faq.a2": "We decide it together: which data goes to a model, how it is hidden and what is logged. We can also evaluate options that keep the data inside your own infrastructure.",
+  "faq.q3": "How long does a pilot take?",
+  "faq.a3": "Between 6 and 8 weeks from the day we approve the scope, for one specific process.",
+  "faq.q4": "What do the prices include?",
+  "faq.a4": "The scope defined in writing. Prices do not include VAT. Scope changes are quoted separately, by the hour.",
+  "faq.q5": "What if the pilot does not deliver the expected result?",
+  "faq.a5": "We agree a success metric before starting. If it is not met, we review it with you and you decide whether to adjust or stop. The assessment is credited to the pilot.",
+  "faq.q6": "Do you work with companies outside Bogotá?",
+  "faq.a6": "Yes. We work remotely with companies across Colombia.",
+  "faq.q7": "Which AI models do you use?",
+  "faq.a7": "The one that best fits your case and budget. We do not depend on a single provider.",
+}

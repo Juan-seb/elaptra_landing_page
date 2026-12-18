@@ -1,0 +1,171 @@
+// Theme engine: two brand colors in, every token out, with contrast guaranteed.
+// Pure functions first (testable in Node), then the functions that touch the page.
+
+export const DEFAULT_THEME = 'elaptra'
+
+export const THEMES = {
+  elaptra: { brand: '#061C45', accent: '#07E9C8' },
+  forest: { brand: '#123B34', accent: '#B08D57' },
+  coral: { brand: '#0E0E10', accent: '#FF5A36' },
+  azure: { brand: '#0B1F3A', accent: '#2F6FED' },
+  violet: { brand: '#2A1B5B', accent: '#B79CFF' },
+  sun: { brand: '#F2C230', accent: '#1B1B1B' },
+}
+
+const W = '#FFFFFF'
+const K = '#000000'
+
+export function hexToRgb(h) {
+  let s = h.replace('#', '')
+  if (s.length === 3) s = s.split('').map((c) => c + c).join('')
+  return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)]
+}
+
+export function rgbToHex(c) {
+  return (
+    '#' +
+    c
+      .map((v) => {
+        const s = Math.max(0, Math.min(255, Math.round(v))).toString(16)
+        return s.length < 2 ? '0' + s : s
+      })
+      .join('')
+      .toUpperCase()
+  )
+}
+
+// mix(a, b, pct): pct percent of a, the rest of b, in sRGB
+export function mix(a, b, pct) {
+  const A = hexToRgb(a)
+  const B = hexToRgb(b)
+  return rgbToHex(A.map((v, i) => (v * pct) / 100 + (B[i] * (100 - pct)) / 100))
+}
+
+export function lum(h) {
+  const c = hexToRgb(h).map((v) => {
+    const s = v / 255
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+  })
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+}
+
+export function contrast(a, b) {
+  const la = lum(a)
+  const lb = lum(b)
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+}
+
+// Move `color` toward black (on light backgrounds) or white (on dark ones) until it reaches `min`
+// against every background in the list.
+export function ensure(color, bgs, min) {
+  const target = lum(bgs[0]) > 0.4 ? K : W
+  let out = color
+  let pct = 100
+  while (pct > 0 && Math.min(...bgs.map((b) => contrast(out, b))) < min) {
+    pct -= 2
+    out = mix(color, target, pct)
+  }
+  return out
+}
+
+// First color of `list` that reaches `min` on `bg`; otherwise white or black, whichever is stronger.
+export function prefer(bg, list, min) {
+  for (const c of list) if (contrast(c, bg) >= min) return c
+  return contrast(W, bg) >= contrast(K, bg) ? W : K
+}
+
+export function tokens(brand, accent) {
+  const alt = mix(brand, W, 4)
+  const text = ensure(brand, [W, alt], 7)
+  let darkBg = brand
+  let n = 0
+  while (lum(darkBg) > 0.12 && n < 20) {
+    darkBg = mix(darkBg, K, 85)
+    n++
+  }
+  const dSurf = mix(W, darkBg, 8)
+  const dLine = mix(W, darkBg, 18)
+  const glow = mix(darkBg, accent, 88)
+  const soft = mix(accent, W, 14)
+  return {
+    '--brand': brand,
+    '--accent': accent,
+    '--bg': W,
+    '--surface': W,
+    '--surface-alt': alt,
+    '--surface-tint': mix(brand, W, 8),
+    '--border': mix(brand, W, 14),
+    '--border-strong': mix(brand, W, 26),
+    '--text': text,
+    '--text-muted': ensure(mix(text, W, 72), [W, alt], 4.5),
+    '--primary': brand,
+    '--on-primary': prefer(brand, [W], 4.5),
+    '--accent-soft': soft,
+    '--accent-text': ensure(accent, [W, alt, soft], 4.5),
+    '--on-accent': prefer(accent, [brand, K, W], 4.5),
+    '--focus': ensure(accent, [W, alt], 4.5),
+    '--dark-bg': darkBg,
+    '--dark-surface': dSurf,
+    '--dark-border': dLine,
+    '--dark-text': W,
+    '--dark-muted': ensure(mix(W, darkBg, 72), [darkBg, dSurf, dLine], 4.5),
+    '--accent-on-dark': ensure(accent, [darkBg, dSurf, dLine, glow], 4.5),
+    '--hero-glow': glow,
+    '--shadow-rgb': hexToRgb(brand).join(', '),
+  }
+}
+
+// ---- Functions that touch the page ----
+
+export function applyTheme(brand, accent) {
+  const t = tokens(brand, accent)
+  const root = document.documentElement
+  Object.keys(t).forEach((k) => root.style.setProperty(k, t[k]))
+  const meta = document.querySelector('meta[name="theme-color"]')
+  if (meta) meta.setAttribute('content', t['--dark-bg'])
+  const c = contrast(accent, t['--dark-bg'])
+  if (c < 3) console.warn('Theme: accent and dark background are too close (contrast ' + c.toFixed(2) + '). Pick a lighter accent.')
+  return t
+}
+
+const isHex = (v) => /^#?[0-9a-fA-F]{6}$/.test(v || '')
+const norm = (v) => (v.charAt(0) === '#' ? v : '#' + v).toUpperCase()
+
+export function readThemeFromUrl() {
+  const q = new URLSearchParams(window.location.search)
+  const base = THEMES[q.get('theme')] || THEMES[DEFAULT_THEME]
+  return {
+    brand: isHex(q.get('brand')) ? norm(q.get('brand')) : base.brand,
+    accent: isHex(q.get('accent')) ? norm(q.get('accent')) : base.accent,
+  }
+}
+
+export function bootTheme() {
+  const { brand, accent } = readThemeFromUrl()
+  applyTheme(brand, accent)
+  return { brand, accent }
+}
+
+// Console helper: audit contrast of the current theme. Use: auditTheme()
+export function auditTheme() {
+  const cs = getComputedStyle(document.documentElement)
+  const v = (n) => cs.getPropertyValue(n).trim()
+  const pairs = [
+    ['--text', '--bg', 4.5], ['--text', '--surface-alt', 4.5],
+    ['--text-muted', '--bg', 4.5], ['--text-muted', '--surface-alt', 4.5],
+    ['--on-primary', '--primary', 4.5], ['--on-accent', '--accent', 4.5],
+    ['--accent-text', '--bg', 4.5], ['--accent-text', '--surface-alt', 4.5], ['--accent-text', '--accent-soft', 4.5],
+    ['--dark-text', '--dark-bg', 4.5], ['--dark-muted', '--dark-bg', 4.5], ['--dark-muted', '--dark-surface', 4.5],
+    ['--accent-on-dark', '--dark-bg', 4.5], ['--accent-on-dark', '--dark-surface', 4.5], ['--accent-on-dark', '--dark-border', 4.5], ['--accent-on-dark', '--hero-glow', 4.5], ['--accent', '--dark-bg', 3], ['--text-muted', '--bg', 3],
+  ]
+  let bad = 0
+  pairs.forEach((p) => {
+    const c = contrast(v(p[0]), v(p[1]))
+    if (c < p[2]) {
+      bad++
+      console.warn('LOW', p[0], 'on', p[1], c.toFixed(2), '(needs ' + p[2] + ')')
+    }
+  })
+  console.log(bad ? bad + ' pair(s) below target' : 'All contrast pairs pass')
+}
+if (typeof window !== 'undefined') window.auditTheme = auditTheme
