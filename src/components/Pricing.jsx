@@ -17,60 +17,164 @@ import Price from './ui/Price.jsx'
 
 const TABS = ['co', 'sb']
 
-// id: plan sent with the contact form (it must exist in PLANS of api/contact.js). k: copy keys pricing.<k>.*
-const PACKAGES = [
-  { id: 'basic', k: 'p1' },
-  { id: 'intermediate', k: 'p2', rec: true },
-  { id: 'complete', k: 'p3' },
-  { id: 'extended', k: 'p4' },
-]
-
 const EXTRAS = [
   { k: 'x1', price: PRICES.assessment, unit: 'pricing.unit.once' },
-  { k: 'x2', price: PRICES.support, unit: 'pricing.unit.month' },
   { k: 'x3', price: PRICES.mediaModule, unit: 'pricing.unit.once', from: true },
   { k: 'x4', price: PRICES.extraHour, unit: 'pricing.unit.hour' },
 ]
 
-function PackageCard({ item }) {
+// Steps of the worked example (preparing quotes). who: copy key of the one who does it.
+const EXAMPLE = [
+  { k: 's1', who: 'ai' },
+  { k: 's2', who: 'ai' },
+  { k: 's3', who: 'team' },
+  { k: 's4', who: 'ai' },
+]
+
+// What every client pays: a base price (2 months of servers and AI included), a monthly payment after that, and a share of the proven result.
+function HowYouPay() {
   const { t } = useLang()
-  const { id, k, rec } = item
-  const data = PRICES.packages[id]
+  const { min, max } = PRICES.result
   return (
-    <Cell marked={rec} className={cx('flex flex-col', rec ? 'order-first xl:order-none' : '')}>
-      <div className={cx('min-h-7 items-start', rec ? 'flex' : 'hidden sm:flex')}>{rec && <Badge strong>{t('pricing.rec')}</Badge>}</div>
-      <h3 className={cx('text-h3 font-medium text-ink', rec ? 'mt-3' : 'sm:mt-3')}>{t(`pricing.${k}.h`)}</h3>
-      <p className="mt-2 text-muted xl:min-h-[6.4em]">{t(`pricing.${k}.p`)}</p>
-      <p className="mt-5">
-        <span className="block text-sm sm:min-h-5 text-muted">{data.from ? t('pricing.from') : ''}</span>
-        <Price data={data.price} className="font-head text-price font-light text-ink" />
-        <span className="mt-1 block text-sm text-muted">{t('pricing.unit.once')}</span>
-      </p>
-      <CheckList className="mt-5" items={[t(`pricing.${k}.b1`), t(`pricing.${k}.b2`), t(`pricing.${k}.b3`)]} />
-      <div className="mt-auto pt-6">
-        <p className="mb-5 flex items-center gap-2 text-sm text-muted">
-          <Icon name="clock" className="h-4 w-4" />
-          {t('pricing.weeks', { a: data.weeks[0], b: data.weeks[1] })}
-        </p>
-        <Button href="#contact" size="sm" variant={rec ? 'primary' : 'ghost'} className="w-full" onClick={() => setPlan(id)}>
-          {t('pricing.cta')}
-        </Button>
-      </div>
-    </Cell>
+    <CellGrid className="lg:grid-cols-3">
+      <Cell marked>
+        <h3 className="text-h3 font-medium text-ink">{t('pricing.m.base.h')}</h3>
+        <Price data={PRICES.lowest} className="mt-3 block font-head text-h2 font-light text-accent-ink" />
+        <p className="mt-1 text-sm text-muted">{t('pricing.unit.once')}</p>
+        <p className="mt-5 text-muted">{t('pricing.m.base.p')}</p>
+      </Cell>
+      <Cell>
+        <h3 className="text-h3 font-medium text-ink">{t('pricing.m.mon.h')}</h3>
+        <Price data={PRICES.support} className="mt-3 block font-head text-h2 font-light text-accent-ink" />
+        <p className="mt-1 text-sm text-muted">{t('pricing.m.mon.u')}</p>
+        <p className="mt-5 text-muted">{t('pricing.m.mon.p')}</p>
+      </Cell>
+      <Cell>
+        <h3 className="text-h3 font-medium text-ink">{t('pricing.m.res.h')}</h3>
+        <p className="mt-3 font-head text-h2 font-light text-accent-ink">{t('pricing.m.res.v', { min, max })}</p>
+        <p className="mt-1 text-sm text-muted">{t('pricing.m.res.u')}</p>
+        <p className="mt-5 text-muted">{t('pricing.m.res.p')}</p>
+      </Cell>
+    </CellGrid>
   )
 }
 
-function PayByResult() {
+// Native <details>: closed at first; keyboard and screen readers work without any state.
+function CaseList() {
+  const { lang, t } = useLang()
+  return (
+    <details className="group mt-6 overflow-hidden rounded-md border border-line bg-surface">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-8 gap-y-4 p-6 hover:bg-surface-tint lg:px-8 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="block font-head text-h3 font-medium text-ink">{t('pricing.list.h')}</span>
+          <span className="mt-1 block text-muted">{t('pricing.list.sub', { n: PRICES.cases.length, v: money(PRICES.lowest, lang) })}</span>
+        </span>
+        <span className="flex items-center gap-2 font-medium text-accent-ink">
+          <span className="group-open:hidden">{t('pricing.list.open')}</span>
+          <span className="hidden group-open:inline">{t('pricing.list.close')}</span>
+          <Icon name="chevron" className="h-5 w-5 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+        </span>
+      </summary>
+      <p className="border-t border-line px-6 pt-6 text-muted lg:px-8">{t('pricing.list.p', { v: money(PRICES.support, lang) })}</p>
+      <ul className="divide-y divide-line">
+        {PRICES.cases.map(({ id, k, price, weeks }) => (
+          <li key={id} className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-4 p-6 md:grid-cols-[1fr_auto_auto] md:gap-x-8 lg:px-8">
+            <div className="col-span-2 md:col-span-1">
+              <h4 className="font-medium text-ink">{t(`pricing.${k}.h`)}</h4>
+              <p className="mt-1 text-muted">{t(`pricing.${k}.p`)}</p>
+            </div>
+            <div className="md:w-44 md:text-right">
+              <Price data={price} className="font-head text-price font-light text-ink" />
+              <p className="text-sm text-muted">{t('pricing.weeks', { a: weeks[0], b: weeks[1] })}</p>
+            </div>
+            <Button href="#contact" size="sm" variant="ghost" aria-label={`${t('pricing.list.cta')}: ${t(`pricing.${k}.h`)}`} onClick={() => setPlan(id)}>
+              {t('pricing.list.cta')}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+function OtherCase() {
   const { t } = useLang()
-  const { min, max, months } = PRICES.result
+  return (
+    <Card highlight className="mt-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-12">
+      <div>
+        <h3 className="text-h3 font-medium text-ink">{t('pricing.other.h')}</h3>
+        <p className="mt-2 max-w-[60ch] text-muted">{t('pricing.other.p')}</p>
+      </div>
+      <Button href="#contact" className="shrink-0" onClick={() => setPlan('call')}>
+        {t('pricing.other.cta')}
+      </Button>
+    </Card>
+  )
+}
+
+function AverageAndExample() {
+  const { lang, t } = useLang()
+  const { min, max } = PRICES.result
+  const quotes = PRICES.cases.find((c) => c.id === 'quotes')
+  return (
+    <CellGrid className="mt-12 lg:grid-cols-2">
+      <Cell marked className="flex flex-col justify-center">
+        <h3 className="text-h3 font-medium text-ink">{t('pricing.avg.h')}</h3>
+        <Price data={PRICES.average} className="mt-3 block font-head text-h2 font-light text-accent-ink" />
+        <p className="mt-1 text-sm text-muted">{t('pricing.unit.once')}</p>
+        <p className="mt-5 text-muted">{t('pricing.avg.p', { n: PRICES.cases.length, s: money(PRICES.support, lang) })}</p>
+      </Cell>
+      <Cell>
+        <h3 className="text-h3 font-medium text-ink">{t('pricing.eg.h')}</h3>
+        <p className="mt-2 text-muted">{t('pricing.eg.p')}</p>
+        <ol className="mt-5 divide-y divide-line border-y border-line">
+          {EXAMPLE.map(({ k, who }) => (
+            <li key={k} className="flex items-center justify-between gap-4 py-3 text-ink">
+              <span>{t(`pricing.eg.${k}`)}</span>
+              <span className="shrink-0">
+                <Badge strong={who === 'ai'}>{t(`pricing.eg.${who}`)}</Badge>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <dl className="mt-5 space-y-2">
+          <div className="flex flex-wrap justify-between gap-x-6">
+            <dt className="text-muted">{t('pricing.eg.base')}</dt>
+            <dd className="font-medium text-ink">{money(quotes.price, lang)}</dd>
+          </div>
+          <div className="flex flex-wrap justify-between gap-x-6">
+            <dt className="text-muted">{t('pricing.eg.mon')}</dt>
+            <dd className="font-medium text-ink">{t('pricing.eg.monv', { v: money(PRICES.support, lang) })}</dd>
+          </div>
+          <div className="flex flex-wrap justify-between gap-x-6">
+            <dt className="text-muted">{t('pricing.eg.res')}</dt>
+            <dd className="font-medium text-ink">{t('pricing.eg.resv', { min, max, v: money(quotes.price, lang) })}</dd>
+          </div>
+        </dl>
+      </Cell>
+    </CellGrid>
+  )
+}
+
+// Illustration only: a made-up net improvement and the middle percentage.
+const RESULT_EXAMPLE = { net: 50000000, share: 0.2 }
+
+function PayByResult() {
+  const { lang, t } = useLang()
+  const { net, share } = RESULT_EXAMPLE
   return (
     <Card className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-12">
       <div>
-        <Badge>{t('pricing.r.eyebrow')}</Badge>
-        <h3 className="mt-3 text-h3 font-medium text-ink">{t('pricing.r.h')}</h3>
-        <p className="mt-2 text-muted">{t('pricing.r.p', { min, max })}</p>
+        <h3 className="text-h3 font-medium text-ink">{t('pricing.r.h')}</h3>
+        <p className="mt-2 text-muted">{t('pricing.r.p')}</p>
+        <p className="mt-4 text-muted">{t('pricing.r.eg', { n: money(net, lang), v: money(net * share, lang) })}</p>
       </div>
-      <CheckList className="lg:self-center" items={[t('pricing.r.b1'), t('pricing.r.b2'), t('pricing.r.b3', { m: months })]} />
+      <ol className="list-decimal space-y-2 pl-5 text-ink marker:text-accent-ink">
+        <li>{t('pricing.r.b1')}</li>
+        <li>{t('pricing.r.b2')}</li>
+        <li>{t('pricing.r.b3')}</li>
+        <li>{t('pricing.r.b4', { m: PRICES.result.months })}</li>
+      </ol>
     </Card>
   )
 }
@@ -80,7 +184,7 @@ function Extras() {
   return (
     <>
       <h3 className="mb-6 mt-12 text-h3 font-medium text-ink">{t('pricing.x.h')}</h3>
-      <CellGrid className="sm:grid-cols-2 xl:grid-cols-4">
+      <CellGrid className="md:grid-cols-3">
         {EXTRAS.map((x) => (
           <Cell key={x.k} className="flex flex-col">
             <h4 className="font-medium text-ink">{t(`pricing.${x.k}.h`)}</h4>
@@ -191,13 +295,10 @@ export default function Pricing() {
       </div>
 
       <div role="tabpanel" id="panel-co" aria-labelledby="tab-co" hidden={tab !== 'co'}>
-        <FreeCall />
-        <CellGrid className="sm:grid-cols-2 xl:grid-cols-4">
-          {PACKAGES.map((item) => (
-            <PackageCard key={item.id} item={item} />
-          ))}
-        </CellGrid>
-        <p className="mt-6 max-w-[70ch] text-muted">{t('pricing.up', { v: money(PRICES.packages.complete.price - PRICES.packages.intermediate.price, lang) })}</p>
+        <HowYouPay />
+        <CaseList />
+        <OtherCase />
+        <AverageAndExample />
         <PayByResult />
         <Extras />
       </div>

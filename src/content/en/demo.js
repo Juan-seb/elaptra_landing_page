@@ -28,7 +28,7 @@ export default {
   "demo.hours": "Hours you would get back a month",
   "demo.assume": "We assume {a} minutes per case by hand and {b} of review with AI.",
   "demo.calc": "Calculate with my numbers",
-  "demo.note": "Demo with fictional companies, people and data. The replies are prepared in advance: it uses no real model and sends nothing. The minutes are example assumptions, not client results.",
+  "demo.note": "Demo with fictional companies, people and data. The replies are prepared in advance: it uses no real model and sends nothing. In a real project, connecting the AI to your systems, such as orders or invoicing, raises the base price. The minutes are example assumptions, not client results.",
   "demo.c.support.tab": "Customer service",
   "demo.c.support.desc": "Understands the message, checks your systems and replies at any hour.",
   "demo.c.support.s1": "Identifies the topic",
