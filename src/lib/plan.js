@@ -6,3 +6,12 @@ export function setPlan(id) {
 export function getPlan() {
   return current
 }
+
+// Puts a text in the contact message, unless the visitor already wrote something of their own.
+let suggested = ''
+export function suggestMessage(text) {
+  const box = document.getElementById('f-message')
+  if (!box || (box.value && box.value !== suggested)) return
+  box.value = text
+  suggested = text
+}

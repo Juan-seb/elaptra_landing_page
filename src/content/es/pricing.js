@@ -1,11 +1,11 @@
 // ES copy: pricing. Same keys in the other language folder.
 export default {
-  "pricing.eyebrow": "Precios",
-  "pricing.h2": "Precios claros, antes de empezar",
+  "pricing.eyebrow": "Servicios y precios",
+  "pricing.h2": "Precios claros, *antes de empezar*",
   "pricing.lead": "Todos los valores están en pesos colombianos y no incluyen IVA. El alcance se cierra por escrito antes de empezar.",
   "pricing.tab.co": "Empresas",
   "pricing.tab.sb": "Pequeño negocio",
-  "pricing.free.h": "Llamada de diagnóstico",
+  "pricing.free.h": "Llamada inicial",
   "pricing.free.p": "Una hora para entender tu operación y decirte si la IA tiene sentido. Sin costo ni compromiso.",
   "pricing.free.price": "Gratis",
   "pricing.free.cta": "Agendar llamada",

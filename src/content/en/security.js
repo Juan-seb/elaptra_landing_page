@@ -1,7 +1,7 @@
 // EN copy: security. Same keys in the other language folder.
 export default {
   "security.eyebrow": "Security and method",
-  "security.h2": "Control over your data, from start to finish",
+  "security.h2": "Control over your data, *from start to finish*",
   "security.lead": "We handle your information the way your own security team would.",
   "security.note": "We do not claim certifications we do not hold. We explain what we do and how you can verify it.",
   "security.i1.h": "Personal data hidden",

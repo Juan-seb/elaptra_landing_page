@@ -1,6 +1,6 @@
 import { cx } from '../../lib/cx.js'
 
-// 14 icons on a 24 px grid, 2 px stroke, drawn with currentColor. Add no others.
+// 18 icons on a 24 px grid, 1.5 px stroke, drawn with currentColor. Add no others.
 const PATHS = {
   shield: <path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" />,
   eye: (
@@ -51,6 +51,20 @@ const PATHS = {
   ),
   phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" />,
   chevron: <path d="M6 9l6 6 6-6" />,
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" />
+    </>
+  ),
+  moon: <path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" />,
+  chart: <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" />,
+  book: (
+    <>
+      <path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z" />
+      <path d="M5 17a3 3 0 013-3h11" />
+    </>
+  ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
 }
@@ -62,7 +76,7 @@ export default function Icon({ name, className = 'h-6 w-6' }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

@@ -37,6 +37,17 @@ Where to edit:
 
 Presets: elaptra, navy (first palette), forest, coral, azure, violet, sun.
 
+## Dark and light
+
+On the first visit the page follows the visitor's device; the button in the header changes it. To force one, set
+`DEFAULT_MODE` in `src/theme/theme.js` to `'dark'` or `'light'`. Try either one with `?mode=light` or `?mode=dark`.
+In titles, the part between asterisks in `src/content` is the highlighted one.
+
+## Demo section
+
+Texts: `src/content/*/demo.js`. Minutes per case and monthly volumes: `src/data/demoCases.js`. The minutes are example
+assumptions; replace them with measured ones when you have them.
+
 ## Before publishing
 
 - Contact form: `api/contact.js` (Vercel Function) validates each request and emails it through https://resend.com.

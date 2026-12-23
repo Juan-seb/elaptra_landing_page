@@ -1,7 +1,7 @@
 // ES copy: faq. Same keys in the other language folder.
 export default {
   "faq.eyebrow": "Preguntas frecuentes",
-  "faq.h2": "Lo que suelen preguntarnos",
+  "faq.h2": "Lo que suelen *preguntarnos*",
   "faq.lead": "Si no ves tu duda, escríbenos.",
   "faq.q1": "¿Necesito tener mis datos ordenados para empezar?",
   "faq.a1": "No. El diagnóstico revisa en qué estado están y qué hace falta antes de construir.",

@@ -1,7 +1,7 @@
 // ES copy: value. Same keys in the other language folder.
 export default {
   "value.eyebrow": "Nuestra promesa",
-  "value.h2": "IA útil, medible y bajo tu control",
+  "value.h2": "IA útil, medible y *bajo tu control*",
   "value.lead": "Combinamos desarrollo de software con experiencia en seguridad de datos para que lo que construimos se pueda revisar.",
   "value.p1.h": "Auditable por diseño",
   "value.p1.p": "Cada consulta a la IA deja un registro que tu equipo puede revisar.",

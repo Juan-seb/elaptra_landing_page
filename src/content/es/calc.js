@@ -1,0 +1,22 @@
+// ES copy: calc. Same keys in the other language folder.
+export default {
+  "calc.eyebrow": "Calculadora",
+  "calc.h2": "¿Cuánto te cuesta *hacerlo a mano?*",
+  "calc.lead": "Pon los números de una tarea repetitiva y compáralos con el precio de un piloto.",
+  "calc.people": "Personas que hacen la tarea",
+  "calc.hours": "Horas a la semana por persona",
+  "calc.cost": "Costo de una hora de trabajo, en COP",
+  "calc.share": "Parte que crees que se puede automatizar",
+  "calc.now": "Te cuesta hoy",
+  "calc.save": "Podrías recuperar",
+  "calc.month": "al mes",
+  "calc.h": "{h} horas al mes",
+  "calc.payback": "Un piloto se pagaría en",
+  "calc.range": "{a} a {b} meses",
+  "calc.one": "{a} meses",
+  "calc.ok": "Es una primera idea. En el diagnóstico medimos tus tiempos reales.",
+  "calc.low": "Con estos números, un piloto tardaría más de dos años en pagarse. Tal vez no te convenga, y te lo diremos en la llamada.",
+  "calc.cta": "Enviar mi cálculo",
+  "calc.msg": "Mi cálculo: {p} personas, {h} horas a la semana cada una, {c} COP por hora. Hoy cuesta {now} COP al mes y creo que se puede automatizar el {s} %.",
+  "calc.note": "Los valores iniciales son un ejemplo. Usamos 4,33 semanas por mes y el rango de precio del piloto, sin IVA ni soporte mensual. Es una estimación, no una cotización.",
+}

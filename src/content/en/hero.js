@@ -5,7 +5,7 @@ export default {
   "hero.title_hl": "you can audit.",
   "hero.lead": "We design and build AI around how your business really runs, with your data protected and every query logged. One real process live in 6 to 8 weeks, at a fixed price in pesos.",
   "hero.cta1": "Book a free call",
-  "hero.cta2": "See pricing",
+  "hero.cta2": "Try the demo",
   "hero.chip1": "Pilot in 6 to 8 weeks",
   "hero.chip2": "Data-protection review included",
   "hero.chip3": "Fixed prices in COP",

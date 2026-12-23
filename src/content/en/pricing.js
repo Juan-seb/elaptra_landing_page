@@ -1,7 +1,7 @@
 // EN copy: pricing. Same keys in the other language folder.
 export default {
-  "pricing.eyebrow": "Pricing",
-  "pricing.h2": "Clear prices, before you start",
+  "pricing.eyebrow": "Services and pricing",
+  "pricing.h2": "Clear prices, *before you start*",
   "pricing.lead": "All amounts are in Colombian pesos and exclude VAT. The scope is fixed in writing before we start.",
   "pricing.tab.co": "Companies",
   "pricing.tab.sb": "Small business",

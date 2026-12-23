@@ -1,7 +1,7 @@
 // ES copy: contact. Same keys in the other language folder.
 export default {
   "contact.eyebrow": "Contacto",
-  "contact.h2": "Hablemos de tu primer proceso con IA",
+  "contact.h2": "Hablemos de *tu primer proceso con IA*",
   "contact.lead": "Agenda una llamada gratuita de una hora. Sin compromiso.",
   "contact.wa": "Escríbenos por WhatsApp",
   "contact.b1": "Una llamada de una hora, sin costo",
@@ -20,6 +20,8 @@ export default {
   "form.msg": "¿Qué proceso te gustaría mejorar?",
   "form.msg_ph": "Cuéntanos en pocas líneas",
   "form.consent": "Autorizo el tratamiento de mis datos personales para que ELAPTRA me contacte, según la política de tratamiento de datos.",
+  "form.optional": "opcional",
+  "form.size_ph": "Elige una opción",
   "form.submit": "Enviar solicitud",
   "form.sending": "Enviando...",
   "form.ok": "Gracias. Te escribiremos en un día hábil.",

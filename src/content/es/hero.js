@@ -5,7 +5,7 @@ export default {
   "hero.title_hl": "que se puede auditar.",
   "hero.lead": "Diseñamos e implementamos IA a la medida de tu operación, con tus datos protegidos y cada consulta registrada. Un proceso real funcionando en 6 a 8 semanas, a precio fijo en pesos.",
   "hero.cta1": "Agenda una llamada gratis",
-  "hero.cta2": "Ver precios",
+  "hero.cta2": "Probar la demostración",
   "hero.chip1": "Piloto en 6 a 8 semanas",
   "hero.chip2": "Revisión de protección de datos incluida",
   "hero.chip3": "Precios fijos en COP",

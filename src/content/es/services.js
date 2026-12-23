@@ -1,7 +1,7 @@
 // ES copy: services. Same keys in the other language folder.
 export default {
   "services.eyebrow": "Servicios",
-  "services.h2": "De la primera idea a la IA funcionando",
+  "services.h2": "De la primera idea *a la IA funcionando*",
   "services.lead": "Empiezas por un paso pequeño y decides cada etapa con información real.",
   "services.from": "Desde",
   "services.s1.h": "Diagnóstico de IA y riesgo de datos",

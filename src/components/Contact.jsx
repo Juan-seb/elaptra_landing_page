@@ -12,14 +12,14 @@ import CheckList from './ui/CheckList.jsx'
 
 const TIMEOUT_MS = 15000
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const field = (bad) => cx('h-12 w-full rounded-md border-[1.5px] bg-surface px-4 text-ink placeholder:text-muted', bad ? 'border-danger' : 'border-muted')
+const field = (bad) => cx('h-12 w-full rounded-sm border bg-canvas px-4 text-ink focus:border-accent-ink placeholder:text-muted', bad ? 'border-danger' : 'border-muted')
 
-function Field({ name, label, error, children }) {
+function Field({ name, label, error, optional, children }) {
   const { t } = useLang()
   return (
     <div>
-      <label htmlFor={`f-${name}`} className="mb-1.5 block text-sm font-semibold text-ink">
-        {label}
+      <label htmlFor={`f-${name}`} className="mb-1.5 block text-sm font-medium text-ink">
+        {label} {optional && <span className="font-normal text-muted">({t('form.optional')})</span>}
       </label>
       {children}
       <p id={`f-${name}-err`} className="mt-1 text-sm text-danger" hidden={!error}>
@@ -70,8 +70,15 @@ export default function Contact() {
       return
     }
     const payload = {
-      name: g('name'), company: g('company'), email: g('email'), phone: g('phone'),
-      size: g('size'), message: g('message'), plan: getPlan(), lang, consent: true,
+      name: g('name'),
+      company: g('company'),
+      email: g('email'),
+      phone: g('phone'),
+      size: g('size'),
+      message: g('message'),
+      plan: getPlan(),
+      lang,
+      consent: true,
     }
     setSending(true)
     if (CONFIG.formEndpoint) {
@@ -87,7 +94,9 @@ export default function Contact() {
         .catch(() => finish('failed'))
         .finally(() => clearTimeout(timer))
     } else if (CONFIG.email) {
-      const body = Object.entries({ ...payload, size: t(`form.${payload.size}`) }).map(([k, v]) => k + ': ' + v).join('\n')
+      const body = Object.entries({ ...payload, size: t(`form.${payload.size}`) })
+        .map(([k, v]) => k + ': ' + v)
+        .join('\n')
       window.location.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('ELAPTRA: ' + payload.company) + '&body=' + encodeURIComponent(body)
       finish('mail') // we cannot know if the visitor really sends it, so the form keeps its data
     } else {
@@ -100,7 +109,7 @@ export default function Contact() {
   const invalid = (name) => (errors[name] ? 'true' : undefined)
 
   return (
-    <Section id="contact" tone="canvas" labelledBy="contact-title">
+    <Section id="contact" tone="canvas" className="dots" labelledBy="contact-title">
       <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
         <div>
           <SectionHead id="contact-title" eyebrow={t('contact.eyebrow')} title={t('contact.h2')} lead={t('contact.lead')} />
@@ -123,21 +132,33 @@ export default function Contact() {
 
         <Card>
           <form ref={formRef} onSubmit={onSubmit} noValidate className="relative space-y-5">
-            <Field name="name" label={t('form.name')} error={errors.name}>
-              <input id="f-name" name="name" type="text" autoComplete="name" aria-invalid={invalid('name')} aria-describedby={describe('name')} className={field(errors.name)} />
-            </Field>
-            <Field name="company" label={t('form.company')} error={errors.company}>
-              <input id="f-company" name="company" type="text" autoComplete="organization" aria-invalid={invalid('company')} aria-describedby={describe('company')} className={field(errors.company)} />
-            </Field>
-            <Field name="email" label={t('form.email')} error={errors.email}>
-              <input id="f-email" name="email" type="email" autoComplete="email" aria-invalid={invalid('email')} aria-describedby={describe('email')} className={field(errors.email)} />
-            </Field>
-            <Field name="phone" label={t('form.phone')}>
-              <input id="f-phone" name="phone" type="tel" autoComplete="tel" className={field(false)} />
-            </Field>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field name="name" label={t('form.name')} error={errors.name}>
+                <input id="f-name" name="name" type="text" autoComplete="name" aria-invalid={invalid('name')} aria-describedby={describe('name')} className={field(errors.name)} />
+              </Field>
+              <Field name="company" label={t('form.company')} error={errors.company}>
+                <input
+                  id="f-company"
+                  name="company"
+                  type="text"
+                  autoComplete="organization"
+                  aria-invalid={invalid('company')}
+                  aria-describedby={describe('company')}
+                  className={field(errors.company)}
+                />
+              </Field>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field name="email" label={t('form.email')} error={errors.email}>
+                <input id="f-email" name="email" type="email" autoComplete="email" aria-invalid={invalid('email')} aria-describedby={describe('email')} className={field(errors.email)} />
+              </Field>
+              <Field name="phone" label={t('form.phone')} optional>
+                <input id="f-phone" name="phone" type="tel" autoComplete="tel" className={field(false)} />
+              </Field>
+            </div>
             <Field name="size" label={t('form.size')} error={errors.size}>
               <select id="f-size" name="size" defaultValue="" aria-invalid={invalid('size')} aria-describedby={describe('size')} className={field(errors.size)}>
-                <option value="">—</option>
+                <option value="">{t('form.size_ph')}</option>
                 {[1, 2, 3, 4].map((n) => (
                   <option key={n} value={`size${n}`}>
                     {t(`form.size${n}`)}
@@ -145,8 +166,14 @@ export default function Contact() {
                 ))}
               </select>
             </Field>
-            <Field name="message" label={t('form.msg')}>
-              <textarea id="f-message" name="message" rows={4} placeholder={t('form.msg_ph')} className="min-h-28 w-full rounded-md border-[1.5px] border-muted bg-surface px-4 py-3 text-ink placeholder:text-muted" />
+            <Field name="message" label={t('form.msg')} optional>
+              <textarea
+                id="f-message"
+                name="message"
+                rows={4}
+                placeholder={t('form.msg_ph')}
+                className="min-h-28 w-full rounded-sm border border-muted bg-canvas px-4 py-3 text-ink focus:border-accent-ink placeholder:text-muted"
+              />
             </Field>
 
             <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" />

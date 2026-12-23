@@ -8,34 +8,40 @@
   :root {
     --brand: #1737E2;
     --accent: #BCCCFD;
-    --bg: #FFFFFF;
-    --surface: #FFFFFF;
-    --surface-alt: #F6F7FE;
-    --surface-tint: #ECEFFD;
-    --border: #DFE3FB;
-    --border-strong: #C3CBF7;
-    --text: #101435;
-    --text-muted: #53566E;
+    --bg: #0C1029;
+    --surface: #171C36;
+    --surface-alt: #12162F;
+    --surface-tint: #232842;
+    --border: #2A304B;
+    --border-strong: #4C5371;
+    --text: #F3F3F4;
+    --text-muted: #A5ACC2;
     --primary: #1737E2;
     --on-primary: #FFFFFF;
-    --accent-soft: #E4EBFE;
-    --accent-text: #1737E2;
+    --accent-soft: #2A304D;
+    --accent-text: #BCCCFD;
     --on-accent: #1737E2;
-    --focus: #1737E2;
-    --dark-bg: #1737E2;
-    --dark-surface: #2A47E4;
-    --dark-border: #415BE7;
+    --focus: #BCCCFD;
+    --dark-bg: #122794;
+    --dark-surface: #25389D;
+    --dark-border: #3D4EA7;
     --dark-text: #FFFFFF;
-    --dark-muted: #E6EAFC;
-    --accent-on-dark: #E3EAFE;
-    --hero-glow: #1737E2;
-    --shadow-rgb: 16, 20, 53;
-    --night-bg: #101435;
+    --dark-muted: #C4C9E4;
+    --accent-on-dark: #BCCCFD;
+    --hero-glow: #122794;
+    --shadow-rgb: 0, 0, 0;
+    --night-bg: #080B1D;
     --night-border: #3B3E59;
     --night-muted: #BCBDC6;
-    --danger: #B42318;
+    --danger: #FF9C92;
+    --logo: #FFFFFF;
     --btn-bg: var(--primary);
     --btn-fg: var(--on-primary);
+  }
+
+  :root[data-mode='dark'] {
+    --btn-bg: var(--accent-text);
+    --btn-fg: var(--night-bg);
   }
 
   html {
@@ -69,6 +75,7 @@
   .on-dark {
     --bg: var(--dark-bg);
     --surface: var(--dark-surface);
+    --surface-tint: var(--dark-border);
     --border: var(--dark-border);
     --text: var(--dark-text);
     --text-muted: var(--dark-muted);
@@ -87,6 +94,92 @@
     --border: var(--night-border);
     --text-muted: var(--night-muted);
     background-color: var(--night-bg);
+  }
+
+  /* Fine grid of dots behind the hero and the contact section. */
+  .dots {
+    background-image: radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
+    background-size: 32px 32px;
+  }
+
+  /* Slider in theme colors. --fill is set by ui/Range.jsx. */
+  .range {
+    appearance: none;
+    height: 28px;
+    width: 100%;
+    cursor: pointer;
+    background: linear-gradient(to right, var(--accent-text) var(--fill), var(--border-strong) var(--fill)) center / 100% 4px no-repeat;
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    height: 22px;
+    width: 22px;
+    border: 5px solid var(--accent-text);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  .range::-moz-range-thumb {
+    box-sizing: border-box;
+    height: 22px;
+    width: 22px;
+    border: 5px solid var(--accent-text);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+
+  .glass {
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: blur(14px);
+  }
+
+  /* Thin accent line that crosses the top of a cell on hover. .is-marked keeps it on. */
+  .cell {
+    position: relative;
+    transition: background-color 0.2s ease-out;
+  }
+  .cell::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 2px;
+    width: 100%;
+    background: var(--accent-text);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  /* Only real buttons change background on hover: a static cell must not look clickable. */
+  button.cell:hover,
+  .cell.is-marked {
+    background-color: var(--surface-tint);
+  }
+  .cell:hover::before,
+  .cell.is-marked::before {
+    transform: scaleX(1);
+  }
+
+  /* Hero title: each word goes from blurred to sharp. */
+  .word {
+    display: inline-block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .word {
+      animation: word-in 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cell,
+    .cell::before {
+      transition: none;
+    }
+  }
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+      filter: blur(8px);
+    }
   }
 
   .skip {

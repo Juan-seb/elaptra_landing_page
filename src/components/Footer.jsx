@@ -16,7 +16,7 @@ export default function Footer() {
           <ul className="flex flex-col gap-2 sm:flex-row sm:gap-6">
             {LINKS.map((key) => (
               <li key={key}>
-                <a href="#/privacidad" className="flex min-h-11 items-center font-semibold text-ink underline decoration-2 underline-offset-4">
+                <a href="#/privacidad" className="flex min-h-11 items-center text-sm text-ink underline decoration-1 underline-offset-4">
                   {t(key)}
                 </a>
               </li>

@@ -6,6 +6,8 @@ import { setPlan } from '../lib/plan.js'
 import { cx } from '../lib/cx.js'
 import Section from './ui/Section.jsx'
 import SectionHead from './ui/SectionHead.jsx'
+import CellGrid, { Cell } from './ui/CellGrid.jsx'
+import { plain } from './ui/Highlight.jsx'
 import Card from './ui/Card.jsx'
 import Badge from './ui/Badge.jsx'
 import Button from './ui/Button.jsx'
@@ -26,18 +28,22 @@ function PlanCard({ plan }) {
   const { t } = useLang()
   const n = plan.n
   return (
-    <Card highlight={plan.rec} className={cx('flex flex-col', plan.rec ? 'order-first lg:order-none' : '')}>
-      {plan.rec && <Badge className="mb-4 self-start">{t('pricing.rec')}</Badge>}
-      <h3 className="text-h3 font-semibold text-ink">{t(`pricing.c${n}.h`)}</h3>
-      <p className="mt-2 text-muted">{t(`pricing.c${n}.p`)}</p>
+    <Cell marked={plan.rec} className={cx('flex flex-col', plan.rec ? 'order-first xl:order-none' : '')}>
+      <h3 className="text-h3 font-medium text-ink xl:min-h-[2.6em]">{t(`pricing.c${n}.h`)}</h3>
+      <p className="mt-2 text-muted xl:min-h-[4.8em]">{t(`pricing.c${n}.p`)}</p>
       <p className="mt-5">
-        <Price data={plan.data} mode="range" className="font-head text-price font-bold text-ink" />{' '}
-        <span className="text-sm text-muted">{plan.monthly ? t('pricing.unit.month') : t('pricing.unit.range')}</span>
+        <Price data={plan.data} mode="range" className="font-head text-price font-light text-ink" />
+        <span className="mt-1 block text-sm text-muted">{plan.monthly ? t('pricing.unit.month') : t('pricing.unit.range')}</span>
       </p>
       {plan.typical && (
         <p className="mt-1 text-sm text-muted">
           <Price data={plan.data} mode="typical" />
         </p>
+      )}
+      {plan.rec && (
+        <Badge strong className="mt-3 self-start">
+          {t('pricing.rec')}
+        </Badge>
       )}
       {plan.credited && <Badge className="mt-3 self-start">{t('pricing.credited')}</Badge>}
       <CheckList className="mt-5" items={[t(`pricing.c${n}.b1`), t(`pricing.c${n}.b2`), t(`pricing.c${n}.b3`)]} />
@@ -50,7 +56,7 @@ function PlanCard({ plan }) {
           {t('pricing.cta')}
         </Button>
       </div>
-    </Card>
+    </Cell>
   )
 }
 
@@ -59,11 +65,11 @@ function FreeCall() {
   return (
     <Card className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h3 className="text-h3 font-semibold text-ink">{t('pricing.free.h')}</h3>
+        <h3 className="text-h3 font-medium text-ink">{t('pricing.free.h')}</h3>
         <p className="mt-1 max-w-[60ch] text-muted">{t('pricing.free.p')}</p>
       </div>
       <div className="flex items-center gap-4">
-        <span className="font-head text-price font-bold text-ink">{t('pricing.free.price')}</span>
+        <span className="font-head text-price font-light text-ink">{t('pricing.free.price')}</span>
         <Button href="#contact" onClick={() => setPlan('call')}>
           {t('pricing.free.cta')}
         </Button>
@@ -78,18 +84,18 @@ function SmallBusiness() {
   const total = money(sb.setup + sb.monthly * sb.minMonths, lang)
   return (
     <Card highlight className="mx-auto flex max-w-xl flex-col">
-      <h3 className="text-h3 font-semibold text-ink">{t('pricing.sb.h')}</h3>
+      <h3 className="text-h3 font-medium text-ink">{t('pricing.sb.h')}</h3>
       <p className="mt-2 text-muted">{t('pricing.sb.p')}</p>
       <dl className="mt-5 grid grid-cols-2 gap-4">
         <div>
           <dt className="text-sm text-muted">{t('pricing.sb.setup')}</dt>
-          <dd className="font-head text-price font-bold text-ink">
+          <dd className="font-head text-price font-light text-ink">
             <Price data={sb.setup} />
           </dd>
         </div>
         <div>
           <dt className="text-sm text-muted">{t('pricing.sb.monthly')}</dt>
-          <dd className="font-head text-price font-bold text-ink">
+          <dd className="font-head text-price font-light text-ink">
             <Price data={sb.monthly} />
           </dd>
         </div>
@@ -122,10 +128,10 @@ export default function Pricing() {
   }
 
   return (
-    <Section id="pricing" tone="canvas" labelledBy="pricing-title">
+    <Section id="pricing" tone="alt" labelledBy="pricing-title">
       <SectionHead id="pricing-title" eyebrow={t('pricing.eyebrow')} title={t('pricing.h2')} lead={t('pricing.lead')} />
 
-      <div role="tablist" aria-label={t('pricing.h2')} className="mb-8 flex w-full rounded-pill border-[1.5px] border-line-strong p-1 sm:inline-flex sm:w-auto">
+      <div role="tablist" aria-label={plain(t('pricing.h2'))} className="mb-8 flex w-full rounded-md border border-line-strong p-1 sm:inline-flex sm:w-auto">
         {TABS.map((id, i) => (
           <button
             key={id}
@@ -140,7 +146,7 @@ export default function Pricing() {
             tabIndex={tab === id ? 0 : -1}
             onClick={() => setTab(id)}
             onKeyDown={(e) => onKeyDown(e, i)}
-            className={cx('min-h-11 flex-1 rounded-pill px-5 font-semibold sm:flex-none', tab === id ? 'bg-primary text-on-primary' : 'text-ink')}
+            className={cx('min-h-11 flex-1 rounded-sm px-5 text-sm font-medium sm:flex-none', tab === id ? 'bg-btn text-btn-ink' : 'text-muted hover:text-ink')}
           >
             {t(`pricing.tab.${id}`)}
           </button>
@@ -149,14 +155,12 @@ export default function Pricing() {
 
       <div role="tabpanel" id="panel-co" aria-labelledby="tab-co" hidden={tab !== 'co'}>
         <FreeCall />
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <CellGrid className="sm:grid-cols-2 xl:grid-cols-4">
           {PLANS.map((plan) => (
             <PlanCard key={plan.id} plan={plan} />
           ))}
-        </div>
-        <p className="mt-6 text-sm text-muted">
-          {t('pricing.extra', { min: formatCOP(PRICES.extraHour.min, lang), max: formatCOP(PRICES.extraHour.max, lang) })}
-        </p>
+        </CellGrid>
+        <p className="mt-6 text-sm text-muted">{t('pricing.extra', { min: formatCOP(PRICES.extraHour.min, lang), max: formatCOP(PRICES.extraHour.max, lang) })}</p>
       </div>
 
       <div role="tabpanel" id="panel-sb" aria-labelledby="tab-sb" hidden={tab !== 'sb'}>

@@ -26,7 +26,7 @@ const BLOCKS = [
   },
   {
     h: 'Cookies y analítica',
-    p: 'Esta página no usa cookies ni herramientas de analítica. Solo guarda en tu navegador el idioma que elijas.',
+    p: 'Esta página no usa cookies ni herramientas de analítica. Solo guarda en tu navegador el idioma y el tema (claro u oscuro) que elijas.',
   },
   {
     h: 'Cuánto tiempo los guardamos',
@@ -49,14 +49,14 @@ export default function PrivacyPage() {
       <a href="#hero" className="mb-8 inline-flex min-h-11 items-center font-semibold text-accent-ink underline decoration-2 underline-offset-4">
         {t('common.home')}
       </a>
-      <h1 id="privacy-title" className="max-w-[28ch] text-h2 font-bold text-ink">
+      <h1 id="privacy-title" className="max-w-[28ch] text-h2 font-normal text-ink">
         Política de tratamiento de datos personales
       </h1>
       <p className="mt-4 max-w-[70ch] text-lead text-muted">{INTRO}</p>
       <ol className="mt-10 max-w-[70ch] space-y-8">
         {BLOCKS.map((b, i) => (
           <li key={b.h}>
-            <h2 className="text-h3 font-semibold text-ink">
+            <h2 className="text-h3 font-medium text-ink">
               {i + 1}. {b.h}
             </h2>
             <p className="mt-2 text-muted">{b.p}</p>

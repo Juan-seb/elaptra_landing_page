@@ -1,7 +1,7 @@
 // EN copy: team. Same keys in the other language folder.
 export default {
   "team.eyebrow": "Team",
-  "team.h2": "Two partners, one focus",
+  "team.h2": "Two partners, *one focus*",
   "team.lead": "Make AI work, and make it explainable.",
   "team.f1.name": "Juan Sebastián",
   "team.f1.role": "Co-founder and CTO",

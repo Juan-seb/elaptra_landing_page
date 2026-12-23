@@ -3,6 +3,8 @@
 // Pure functions first (testable in Node), then the functions that touch the page.
 
 export const DEFAULT_THEME = 'elaptra'
+export const DEFAULT_MODE = 'auto' // first visit: 'auto' follows the visitor's device; or force 'dark' / 'light'
+const MODE_KEY = 'elaptra-mode'
 
 export const THEMES = {
   elaptra: { brand: '#1737E2', accent: '#BCCCFD', ink: '#101435' },
@@ -76,12 +78,17 @@ export function prefer(bg, list, min) {
   return contrast(W, bg) >= contrast(K, bg) ? W : K
 }
 
-export function tokens(brand, accent, ink) {
+export function tokens(brand, accent, ink, mode = 'light') {
   const alt = mix(brand, W, 4)
   const text = ensure(ink || brand, [W, alt], 7)
-  let darkBg = brand
+  // Dark mode: the page is a deep version of the ink, and every neutral is tinted with the accent,
+  // so grays, borders and chips stay in the same blue family.
+  let page = mix(ink || text, K, 78)
+  while (lum(page) > 0.02) page = mix(page, K, 80)
+  // In dark mode the brand block is toned down, so it stands out without glaring.
+  let darkBg = mode === 'dark' ? mix(brand, page, 58) : brand
   let n = 0
-  while (lum(darkBg) > 0.12 && n < 20) {
+  while (lum(darkBg) > 0.1 && n < 20) {
     darkBg = mix(darkBg, K, 85)
     n++
   }
@@ -91,7 +98,7 @@ export function tokens(brand, accent, ink) {
   const soft = mix(accent, W, ink ? 40 : 14)
   const nightBg = ink || darkBg
   const nightLine = mix(W, nightBg, 18)
-  return {
+  const light = {
     '--brand': brand,
     '--accent': accent,
     '--bg': W,
@@ -105,7 +112,7 @@ export function tokens(brand, accent, ink) {
     '--primary': brand,
     '--on-primary': prefer(brand, [W], 4.5),
     '--accent-soft': soft,
-    '--accent-text': ensure(ink ? brand : accent, [W, alt, soft], 4.5),
+    '--accent-text': ensure(ink ? brand : accent, [W, alt, soft, mix(brand, W, 8)], 4.5),
     '--on-accent': prefer(accent, [brand, K, W], 4.5),
     '--focus': ensure(ink ? brand : accent, [W, alt], 4.5),
     '--dark-bg': darkBg,
@@ -119,17 +126,67 @@ export function tokens(brand, accent, ink) {
     '--night-border': nightLine,
     '--night-muted': ensure(mix(W, nightBg, 72), [nightBg], 4.5),
     '--shadow-rgb': hexToRgb(ink || brand).join(', '),
+    '--logo': brand,
+    '--danger': '#B42318',
+  }
+  if (mode !== 'dark') return light
+
+  const tone = mix(accent, W, 80)
+  const surface = mix(tone, page, 6)
+  const tint = mix(tone, page, 12)
+  const chip = mix(accent, page, 17)
+  const grounds = [tint, surface, page]
+  return {
+    ...light,
+    '--bg': page,
+    '--surface': surface,
+    '--surface-alt': mix(tone, page, 3),
+    '--surface-tint': tint,
+    '--border': mix(tone, page, 16),
+    '--border-strong': mix(tone, page, 34),
+    '--text': mix(W, page, 95),
+    '--text-muted': ensure(mix(mix(accent, W, 45), page, 72), grounds, 4.5),
+    '--accent-soft': chip,
+    '--accent-text': ensure(accent, [...grounds, chip], 4.5),
+    '--focus': ensure(accent, grounds, 4.5),
+    '--night-bg': mix(page, K, 70),
+    '--shadow-rgb': '0, 0, 0',
+    '--logo': W,
+    '--danger': '#FF9C92',
   }
 }
 
 // ---- Functions that touch the page ----
 
-export function applyTheme(brand, accent, ink) {
-  const t = tokens(brand, accent, ink)
+export function readMode() {
+  const asked = new URLSearchParams(window.location.search).get('mode')
+  if (asked === 'dark' || asked === 'light') return asked
+  try {
+    const saved = localStorage.getItem(MODE_KEY)
+    if (saved === 'dark' || saved === 'light') return saved
+  } catch {
+    // storage blocked: use the default
+  }
+  if (DEFAULT_MODE !== 'auto') return DEFAULT_MODE
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+export function saveMode(mode) {
+  try {
+    localStorage.setItem(MODE_KEY, mode)
+  } catch {
+    // storage blocked: the choice lasts until the page is closed
+  }
+}
+
+export function applyTheme(brand, accent, ink, mode = document.documentElement.dataset.mode || readMode()) {
+  const t = tokens(brand, accent, ink, mode)
   const root = document.documentElement
+  root.dataset.mode = mode
+  root.style.colorScheme = mode
   Object.keys(t).forEach((k) => root.style.setProperty(k, t[k]))
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', t['--dark-bg'])
+  if (meta) meta.setAttribute('content', t['--bg'])
   const c = contrast(accent, t['--dark-bg'])
   if (c < 3) console.warn('Theme: accent and dark background are too close (contrast ' + c.toFixed(2) + '). Pick a lighter accent.')
   return t

@@ -3,9 +3,10 @@ import { useHashRoute } from './hooks/useHashRoute.js'
 import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
 import Problem from './components/Problem.jsx'
+import Demo from './components/Demo.jsx'
 import Value from './components/Value.jsx'
-import Services from './components/Services.jsx'
 import HowItWorks from './components/HowItWorks.jsx'
+import Calculator from './components/Calculator.jsx'
 import Pricing from './components/Pricing.jsx'
 import Security from './components/Security.jsx'
 import Team from './components/Team.jsx'
@@ -32,9 +33,10 @@ function Page() {
           <>
             <Hero />
             <Problem />
+            <Demo />
             <Value />
-            <Services />
             <HowItWorks />
+            <Calculator />
             <Pricing />
             <Security />
             <Team />

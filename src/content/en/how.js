@@ -1,7 +1,7 @@
 // EN copy: how. Same keys in the other language folder.
 export default {
   "how.eyebrow": "How we work",
-  "how.h2": "Four steps, each with a decision that is yours",
+  "how.h2": "Four steps, *each with a decision that is yours*",
   "how.st1.h": "Free call",
   "how.st1.p": "We learn how you operate and tell you honestly whether AI makes sense for you.",
   "how.st1.d": "1 hour",
@@ -14,4 +14,9 @@ export default {
   "how.st4.h": "Support and scale",
   "how.st4.p": "We keep what works running and extend it to new processes.",
   "how.st4.d": "Monthly",
+  "how.out": "You receive",
+  "how.st1.out": "A clear answer: whether it suits you and where to start.",
+  "how.st2.out": "A prioritized plan with estimated return.",
+  "how.st3.out": "A working process, with training and documentation.",
+  "how.st4.out": "A monthly log review and 8 improvement hours.",
 }
