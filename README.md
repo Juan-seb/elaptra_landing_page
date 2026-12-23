@@ -14,7 +14,7 @@ Needs Node 20.19+ or 22.12+.
 
 ## What is in it
 
-All 12 sections plus the privacy page are built: Header, Hero, Problem, Value, Services, HowItWorks, Pricing
+All sections plus the privacy page are built: Header, Hero, Problem, Value, HowItWorks, Pricing
 (companies / small business tabs), Security, Team, Faq, Contact (validated form), Footer, and the privacy route
 (`#/privacidad`). Spanish is the default, English is one click away (button in the header).
 

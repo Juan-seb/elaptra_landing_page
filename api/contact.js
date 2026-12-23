@@ -17,6 +17,10 @@ const SIZES = {
 const PLANS = {
   '': 'Sin plan elegido',
   call: 'Llamada gratuita',
+  basic: 'Paquete Básico',
+  intermediate: 'Paquete Intermedio',
+  complete: 'Paquete Completo',
+  extended: 'Paquete Ampliado',
   assessment: 'Diagnóstico',
   pilot: 'Piloto',
   build: 'Desarrollo a la medida',
