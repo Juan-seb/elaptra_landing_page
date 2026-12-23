@@ -8,7 +8,7 @@ export default {
   "value.p2.h": "Datos protegidos",
   "value.p2.p": "Ocultamos datos personales antes de enviarlos a un modelo y trabajamos alineados con la Ley 1581 de 2012.",
   "value.p3.h": "Resultados en semanas",
-  "value.p3.p": "Un proceso real funcionando en 6 a 8 semanas, con una métrica de éxito acordada de antemano.",
+  "value.p3.p": "Un proceso real funcionando en 4 a 8 semanas, con una métrica de éxito acordada de antemano.",
   "value.p4.h": "Precio claro en pesos",
   "value.p4.p": "Alcance y precio cerrados por escrito antes de empezar, en pesos colombianos.",
 }

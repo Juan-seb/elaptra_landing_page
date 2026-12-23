@@ -26,8 +26,8 @@ export default function Calculator() {
   const hours = v.people * v.hours * WEEKS_PER_MONTH
   const now = hours * v.cost
   const saved = (now * v.share) / 100
-  const from = Math.max(1, Math.ceil(PRICES.pilot.min / saved))
-  const to = Math.max(1, Math.ceil(PRICES.pilot.max / saved))
+  const from = Math.max(1, Math.ceil(PRICES.calculator.min / saved))
+  const to = Math.max(1, Math.ceil(PRICES.calculator.max / saved))
   const tooLong = from > MAX_PAYBACK_MONTHS
   const show = { people: v.people, hours: v.hours, cost: money(v.cost, lang), share: `${v.share} %` }
 

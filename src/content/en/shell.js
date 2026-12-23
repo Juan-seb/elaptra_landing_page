@@ -1,7 +1,7 @@
 // EN copy: shell. Same keys in the other language folder.
 export default {
-  "meta.title": "ELAPTRA | Auditable AI for companies, at fixed prices",
-  "meta.desc": "AI consulting for companies in Colombia: assessment, pilots live in 6 to 8 weeks and monthly support, with data protection and fixed prices in pesos.",
+  "meta.title": "ELAPTRA | Auditable AI for companies, with clear prices",
+  "meta.desc": "AI consulting for companies in Colombia: one process live in 4 to 8 weeks and monthly support, with data protection and clear prices in pesos.",
   "nav.skip": "Skip to content",
   "nav.menu": "Open menu",
   "nav.demo": "Demo",
