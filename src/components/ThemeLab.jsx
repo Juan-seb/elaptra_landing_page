@@ -6,10 +6,10 @@ export default function ThemeLab() {
   const [brand, setBrand] = useState(() => readThemeFromUrl().brand)
   const [accent, setAccent] = useState(() => readThemeFromUrl().accent)
 
-  function go(b, a) {
+  function go(b, a, ink) {
     setBrand(b)
     setAccent(a)
-    applyTheme(b, a)
+    applyTheme(b, a, ink)
   }
 
   return (
@@ -23,7 +23,7 @@ export default function ThemeLab() {
           key={name}
           type="button"
           className="min-h-10 rounded-pill border border-line-strong px-3 text-ink"
-          onClick={() => go(THEMES[name].brand, THEMES[name].accent)}
+          onClick={() => go(THEMES[name].brand, THEMES[name].accent, THEMES[name].ink)}
         >
           {name}
         </button>

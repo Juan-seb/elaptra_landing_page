@@ -10,6 +10,7 @@ import Button from './ui/Button.jsx'
 import Icon from './ui/Icon.jsx'
 import CheckList from './ui/CheckList.jsx'
 
+const TIMEOUT_MS = 15000
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const field = (bad) => cx('h-12 w-full rounded-md border-[1.5px] bg-surface px-4 text-ink placeholder:text-muted', bad ? 'border-danger' : 'border-muted')
 
@@ -31,15 +32,16 @@ function Field({ name, label, error, children }) {
 export default function Contact() {
   const { lang, t } = useLang()
   const [errors, setErrors] = useState({})
-  const [status, setStatus] = useState(null) // { ok: boolean, key: string }
+  const [status, setStatus] = useState(null) // { ok: boolean, key: string }; ok also covers 'finish in your email app'
   const [sending, setSending] = useState(false)
   const formRef = useRef(null)
   const statusRef = useRef(null)
 
-  function finish(ok) {
+  function finish(result) {
+    const keys = { sent: 'form.ok', mail: 'form.mail', failed: CONFIG.email || CONFIG.whatsapp ? 'form.fail_contact' : 'form.fail' }
     setSending(false)
-    setStatus({ ok, key: ok ? 'form.ok' : 'form.fail' })
-    if (ok && formRef.current) formRef.current.reset()
+    setStatus({ ok: result !== 'failed', key: keys[result] })
+    if (result === 'sent' && formRef.current) formRef.current.reset()
     setTimeout(() => {
       if (statusRef.current) statusRef.current.focus()
     }, 0)
@@ -64,7 +66,7 @@ export default function Contact() {
       return
     }
     if (g('website')) {
-      finish(true) // honeypot filled: pretend success, send nothing
+      finish('sent') // honeypot filled: pretend success, send nothing
       return
     }
     const payload = {
@@ -73,19 +75,24 @@ export default function Contact() {
     }
     setSending(true)
     if (CONFIG.formEndpoint) {
+      const ctrl = new AbortController()
+      const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
       fetch(CONFIG.formEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(payload),
+        signal: ctrl.signal,
       })
-        .then((r) => finish(r.ok))
-        .catch(() => finish(false))
+        .then((r) => finish(r.ok ? 'sent' : 'failed'))
+        .catch(() => finish('failed'))
+        .finally(() => clearTimeout(timer))
     } else if (CONFIG.email) {
-      const body = Object.keys(payload).map((k) => k + ': ' + payload[k]).join('\n')
+      const body = Object.entries({ ...payload, size: t(`form.${payload.size}`) }).map(([k, v]) => k + ': ' + v).join('\n')
       window.location.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent('ELAPTRA: ' + payload.company) + '&body=' + encodeURIComponent(body)
-      finish(true)
+      finish('mail') // we cannot know if the visitor really sends it, so the form keeps its data
     } else {
-      finish(false)
+      console.warn('Contact form: fill formEndpoint in src/config.js')
+      finish('failed')
     }
   }
 

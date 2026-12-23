@@ -1,6 +1,6 @@
 # ELAPTRA landing page (starter kit)
 
-React 19 + Vite 8 + Tailwind CSS 3.4, plain JavaScript. Spanish and English, two brand colors drive the whole theme.
+React 19 + Vite 8 + Tailwind CSS 3.4, plain JavaScript. Spanish and English, the brand colors drive the whole theme.
 
 ## Run it
 
@@ -26,7 +26,7 @@ Where to edit:
 
 - Text: `src/content/es/*.js` and `src/content/en/*.js` (one file per section; keep both languages in sync).
 - Prices: `src/data/prices.js` (integers in COP).
-- Colors: only the two inputs `brand` and `accent` in `src/theme/theme.js`; never write color literals elsewhere.
+- Colors: only the inputs `brand`, `accent` and `ink` in `src/theme/theme.js`; never write color literals elsewhere.
 - Rules are enforced by `npm run check` (run it before every commit).
 
 ## Try other brand colors
@@ -35,11 +35,17 @@ Where to edit:
     http://localhost:5173/?brand=123B34&accent=B08D57
     http://localhost:5173/?lab=1        # color pickers and presets
 
-Presets: elaptra, forest, coral, azure, violet, sun.
+Presets: elaptra, navy (first palette), forest, coral, azure, violet, sun.
 
 ## Before publishing
 
-- Fill src/config.js (form endpoint, email, WhatsApp).
+- Contact form: `api/contact.js` (Vercel Function) validates each request and emails it through https://resend.com.
+  In Vercel > Settings > Environment Variables set `RESEND_API_KEY` and `CONTACT_TO`, then redeploy.
+  Until a domain is verified in Resend, `CONTACT_TO` must be the email of the Resend account. After that, set
+  `CONTACT_FROM`, e.g. `Elaptra <web@yourdomain.com>`. Never write the key in the code.
+  `npm run dev` does not run the function (the form shows its error); use `npx vercel dev` for that.
+- Rate limit: Vercel > Firewall, one rule for the path `/api/contact` (for example 5 requests per 60 s per IP).
+- Security headers for Vercel are in vercel.json (public/_headers is only for Cloudflare Pages or Netlify).
 - Replace [DOMINIO] and [CORREO] in index.html, public/robots.txt and public/sitemap.xml.
 - Confirm the prices in src/data/prices.js (they are hypotheses from the market study).
 - Fill the placeholders in square brackets: NIT (footer) and the privacy text in
@@ -47,4 +53,4 @@ Presets: elaptra, forest, coral, azure, violet, sun.
 - Team section (src/content/*/team.js) already has both founders' names, roles and bios; add Juan's
   surname there if you want it shown, and keep any employer names out.
   Have a lawyer review the privacy text.
-- Replace the live-text wordmark in src/components/Logo.jsx with the designer's SVG when it exists.
+- The logo in src/data/logoPaths.js was traced from an image; replace it with the designer's original vector if available.

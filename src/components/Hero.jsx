@@ -3,15 +3,20 @@ import Section from './ui/Section.jsx'
 import Button from './ui/Button.jsx'
 import Card from './ui/Card.jsx'
 import Badge from './ui/Badge.jsx'
+import { LEAF_TOP, LEAF_BOTTOM, LEAF_TOP_VIEWBOX, LEAF_BOTTOM_VIEWBOX } from '../data/logoPaths.js'
 
-// Decorative illustration of the method. Not a product screenshot and not real data.
+// Decorative illustration of the method, framed by the two shapes of the logo mark. Not a product screenshot and not real data.
 function HeroCard() {
   const { t } = useLang()
   return (
-    <div aria-hidden="true" className="relative mx-auto w-full max-w-md py-8">
-      <div className="absolute -left-6 top-2 h-14 w-[70%] -skew-y-[15deg] bg-accent" />
-      <div className="absolute -right-6 bottom-2 h-14 w-[70%] -skew-y-[15deg] bg-dark-surface" />
-      <Card className="relative">
+    <div aria-hidden="true" className="relative mx-auto w-full max-w-md px-4 py-14 sm:px-8 sm:py-16">
+      <svg viewBox={LEAF_TOP_VIEWBOX} className="absolute left-0 top-0 w-3/5 fill-accent">
+        <path d={LEAF_TOP} />
+      </svg>
+      <svg viewBox={LEAF_BOTTOM_VIEWBOX} className="absolute bottom-0 right-0 w-3/5 fill-dark-ink">
+        <path d={LEAF_BOTTOM} />
+      </svg>
+      <Card className="relative shadow-md">
         <p className="mb-5 text-xs font-semibold uppercase tracking-widest text-muted">{t('hero.card.title')}</p>
         <ul className="space-y-4">
           {[1, 2, 3].map((n) => (

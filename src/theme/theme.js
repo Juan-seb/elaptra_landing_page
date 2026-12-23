@@ -1,10 +1,12 @@
-// Theme engine: two brand colors in, every token out, with contrast guaranteed.
+// Theme engine: two brand colors in (plus an optional ink), every token out, with contrast guaranteed.
+// ink = the near-black used for text and the footer. Without it, text is derived from the brand color.
 // Pure functions first (testable in Node), then the functions that touch the page.
 
 export const DEFAULT_THEME = 'elaptra'
 
 export const THEMES = {
-  elaptra: { brand: '#061C45', accent: '#07E9C8' },
+  elaptra: { brand: '#1737E2', accent: '#BCCCFD', ink: '#101435' },
+  navy: { brand: '#061C45', accent: '#07E9C8' }, // the first ELAPTRA palette
   forest: { brand: '#123B34', accent: '#B08D57' },
   coral: { brand: '#0E0E10', accent: '#FF5A36' },
   azure: { brand: '#0B1F3A', accent: '#2F6FED' },
@@ -74,9 +76,9 @@ export function prefer(bg, list, min) {
   return contrast(W, bg) >= contrast(K, bg) ? W : K
 }
 
-export function tokens(brand, accent) {
+export function tokens(brand, accent, ink) {
   const alt = mix(brand, W, 4)
-  const text = ensure(brand, [W, alt], 7)
+  const text = ensure(ink || brand, [W, alt], 7)
   let darkBg = brand
   let n = 0
   while (lum(darkBg) > 0.12 && n < 20) {
@@ -85,8 +87,10 @@ export function tokens(brand, accent) {
   }
   const dSurf = mix(W, darkBg, 8)
   const dLine = mix(W, darkBg, 18)
-  const glow = mix(darkBg, accent, 88)
-  const soft = mix(accent, W, 14)
+  const glow = ink ? darkBg : mix(darkBg, accent, 88)
+  const soft = mix(accent, W, ink ? 40 : 14)
+  const nightBg = ink || darkBg
+  const nightLine = mix(W, nightBg, 18)
   return {
     '--brand': brand,
     '--accent': accent,
@@ -101,9 +105,9 @@ export function tokens(brand, accent) {
     '--primary': brand,
     '--on-primary': prefer(brand, [W], 4.5),
     '--accent-soft': soft,
-    '--accent-text': ensure(accent, [W, alt, soft], 4.5),
+    '--accent-text': ensure(ink ? brand : accent, [W, alt, soft], 4.5),
     '--on-accent': prefer(accent, [brand, K, W], 4.5),
-    '--focus': ensure(accent, [W, alt], 4.5),
+    '--focus': ensure(ink ? brand : accent, [W, alt], 4.5),
     '--dark-bg': darkBg,
     '--dark-surface': dSurf,
     '--dark-border': dLine,
@@ -111,14 +115,17 @@ export function tokens(brand, accent) {
     '--dark-muted': ensure(mix(W, darkBg, 72), [darkBg, dSurf, dLine], 4.5),
     '--accent-on-dark': ensure(accent, [darkBg, dSurf, dLine, glow], 4.5),
     '--hero-glow': glow,
-    '--shadow-rgb': hexToRgb(brand).join(', '),
+    '--night-bg': nightBg,
+    '--night-border': nightLine,
+    '--night-muted': ensure(mix(W, nightBg, 72), [nightBg], 4.5),
+    '--shadow-rgb': hexToRgb(ink || brand).join(', '),
   }
 }
 
 // ---- Functions that touch the page ----
 
-export function applyTheme(brand, accent) {
-  const t = tokens(brand, accent)
+export function applyTheme(brand, accent, ink) {
+  const t = tokens(brand, accent, ink)
   const root = document.documentElement
   Object.keys(t).forEach((k) => root.style.setProperty(k, t[k]))
   const meta = document.querySelector('meta[name="theme-color"]')
@@ -134,15 +141,17 @@ const norm = (v) => (v.charAt(0) === '#' ? v : '#' + v).toUpperCase()
 export function readThemeFromUrl() {
   const q = new URLSearchParams(window.location.search)
   const base = THEMES[q.get('theme')] || THEMES[DEFAULT_THEME]
+  const custom = isHex(q.get('brand')) || isHex(q.get('accent'))
   return {
+    ink: custom ? undefined : base.ink,
     brand: isHex(q.get('brand')) ? norm(q.get('brand')) : base.brand,
     accent: isHex(q.get('accent')) ? norm(q.get('accent')) : base.accent,
   }
 }
 
 export function bootTheme() {
-  const { brand, accent } = readThemeFromUrl()
-  applyTheme(brand, accent)
+  const { brand, accent, ink } = readThemeFromUrl()
+  applyTheme(brand, accent, ink)
   return { brand, accent }
 }
 

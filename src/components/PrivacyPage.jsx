@@ -22,7 +22,7 @@ const BLOCKS = [
   },
   {
     h: 'Con quién los compartimos',
-    p: 'Solo con los proveedores que entregan tu mensaje: el servicio del formulario [nombre del proveedor] y nuestro proveedor de correo [nombre del proveedor]. No vendemos tus datos. Las tipografías de la página se cargan desde Google Fonts, que recibe tu dirección IP.',
+    p: 'Solo con los proveedores que entregan tu mensaje: Vercel, que aloja la página y procesa el formulario; Resend, que envía el correo; y nuestro proveedor de correo [nombre del proveedor]. No vendemos tus datos. Las tipografías de la página se cargan desde Google Fonts, que recibe tu dirección IP.',
   },
   {
     h: 'Cookies y analítica',

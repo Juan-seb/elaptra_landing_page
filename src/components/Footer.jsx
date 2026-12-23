@@ -6,7 +6,7 @@ const LINKS = ['footer.privacy', 'footer.data', 'footer.terms']
 export default function Footer() {
   const { t } = useLang()
   return (
-    <footer className="on-dark py-12">
+    <footer className="on-dark on-night py-12">
       <div className="mx-auto w-full max-w-container px-gutter">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-sm">

@@ -10,7 +10,7 @@ const fail = (file, line, msg) => problems.push(`${file}${line ? ':' + line : ''
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
-    const p = join(dir, name)
+    const p = join(dir, name).replaceAll('\\', '/') // same paths on Windows
     if (statSync(p).isDirectory()) walk(p, out)
     else out.push(p)
   }

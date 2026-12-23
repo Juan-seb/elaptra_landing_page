@@ -6,30 +6,33 @@
   /* Default theme (ELAPTRA). src/theme/theme.js overwrites these on load from two brand colors.
      This is the ONLY place in the project where hex colors may be written. */
   :root {
-    --brand: #061C45;
-    --accent: #07E9C8;
+    --brand: #1737E2;
+    --accent: #BCCCFD;
     --bg: #FFFFFF;
     --surface: #FFFFFF;
-    --surface-alt: #F5F6F8;
-    --surface-tint: #EBEDF0;
-    --border: #DCDFE5;
-    --border-strong: #BEC4CF;
-    --text: #061C45;
-    --text-muted: #4C5C79;
-    --primary: #061C45;
+    --surface-alt: #F6F7FE;
+    --surface-tint: #ECEFFD;
+    --border: #DFE3FB;
+    --border-strong: #C3CBF7;
+    --text: #101435;
+    --text-muted: #53566E;
+    --primary: #1737E2;
     --on-primary: #FFFFFF;
-    --accent-soft: #DCFCF7;
-    --accent-text: #047E6C;
-    --on-accent: #061C45;
-    --focus: #047E6C;
-    --dark-bg: #061C45;
-    --dark-surface: #1A2E54;
-    --dark-border: #334566;
+    --accent-soft: #E4EBFE;
+    --accent-text: #1737E2;
+    --on-accent: #1737E2;
+    --focus: #1737E2;
+    --dark-bg: #1737E2;
+    --dark-surface: #2A47E4;
+    --dark-border: #415BE7;
     --dark-text: #FFFFFF;
-    --dark-muted: #B9BFCB;
-    --accent-on-dark: #07E9C8;
-    --hero-glow: #063555;
-    --shadow-rgb: 6, 28, 69;
+    --dark-muted: #E6EAFC;
+    --accent-on-dark: #E3EAFE;
+    --hero-glow: #1737E2;
+    --shadow-rgb: 16, 20, 53;
+    --night-bg: #101435;
+    --night-border: #3B3E59;
+    --night-muted: #BCBDC6;
     --danger: #B42318;
     --btn-bg: var(--primary);
     --btn-fg: var(--on-primary);
@@ -76,6 +79,14 @@
     --btn-fg: var(--on-accent);
     background-color: var(--dark-bg);
     color: var(--dark-text);
+  }
+
+  /* Add to .on-dark for the near-black version (footer). */
+  .on-night {
+    --bg: var(--night-bg);
+    --border: var(--night-border);
+    --text-muted: var(--night-muted);
+    background-color: var(--night-bg);
   }
 
   .skip {
