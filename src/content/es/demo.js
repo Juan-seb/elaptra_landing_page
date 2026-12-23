@@ -28,7 +28,7 @@ export default {
   "demo.hours": "Horas que recuperarías al mes",
   "demo.assume": "Suponemos {a} minutos por caso a mano y {b} de revisión con IA.",
   "demo.calc": "Calcular con mis números",
-  "demo.note": "Demostración con empresas, personas y datos ficticios. Las respuestas están preparadas: no usa un modelo real ni envía nada. Los minutos son supuestos de ejemplo, no resultados de clientes.",
+  "demo.note": "Demostración con empresas, personas y datos ficticios. Las respuestas están preparadas: no usa un modelo real ni envía nada. En un proyecto real, conectar la IA con tus sistemas, como pedidos o facturación, aumenta el precio base. Los minutos son supuestos de ejemplo, no resultados de clientes.",
   "demo.c.support.tab": "Atención al cliente",
   "demo.c.support.desc": "Entiende el mensaje, consulta tus sistemas y responde a cualquier hora.",
   "demo.c.support.s1": "Identifica el tema",

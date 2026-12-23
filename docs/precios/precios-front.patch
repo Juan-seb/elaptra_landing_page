@@ -1,284 +1,287 @@
 diff --git a/api/contact.js b/api/contact.js
-index c252c98..4f43620 100644
+index 4f43620..33584a9 100644
 --- a/api/contact.js
 +++ b/api/contact.js
-@@ -17,6 +17,10 @@ const SIZES = {
+@@ -17,10 +17,12 @@ const SIZES = {
  const PLANS = {
    '': 'Sin plan elegido',
    call: 'Llamada gratuita',
-+  basic: 'Paquete Básico',
-+  intermediate: 'Paquete Intermedio',
-+  complete: 'Paquete Completo',
-+  extended: 'Paquete Ampliado',
+-  basic: 'Paquete Básico',
+-  intermediate: 'Paquete Intermedio',
+-  complete: 'Paquete Completo',
+-  extended: 'Paquete Ampliado',
++  emails: 'Caso: responder correos',
++  documents: 'Caso: buscar en documentos',
++  quotes: 'Caso: hacer cotizaciones',
++  invoices: 'Caso: registrar facturas',
++  orders: 'Caso: pedidos por WhatsApp',
++  reports: 'Caso: preparar informes',
    assessment: 'Diagnóstico',
    pilot: 'Piloto',
    build: 'Desarrollo a la medida',
 diff --git a/index.html b/index.html
-index 1fd7ff7..fd0c1ed 100644
+index fd0c1ed..1a90fa2 100644
 --- a/index.html
 +++ b/index.html
-@@ -3,14 +3,14 @@
-   <head>
+@@ -4,13 +4,13 @@
      <meta charset="utf-8" />
      <meta name="viewport" content="width=device-width, initial-scale=1" />
--    <title>ELAPTRA | IA para empresas, auditable y a precio fijo</title>
--    <meta name="description" content="Consultoría de IA para empresas en Colombia: diagnóstico, pilotos en 6 a 8 semanas y soporte mensual, con protección de datos y precios fijos en pesos." />
-+    <title>ELAPTRA | IA para empresas, auditable y con precios claros</title>
-+    <meta name="description" content="Consultoría de IA para empresas en Colombia: un proceso funcionando en 4 a 8 semanas y soporte mensual, con protección de datos y precios claros en pesos." />
+     <title>ELAPTRA | IA para empresas, auditable y con precios claros</title>
+-    <meta name="description" content="Consultoría de IA para empresas en Colombia: un proceso funcionando en 4 a 8 semanas y soporte mensual, con protección de datos y precios claros en pesos." />
++    <meta name="description" content="Consultoría de IA para empresas en Colombia: un proceso funcionando en 5 a 10 semanas y soporte mensual, con protección de datos y precios claros en pesos." />
      <meta name="theme-color" content="#1737E2" />
      <link rel="canonical" href="https://[DOMINIO]/" />
      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
      <meta property="og:type" content="website" />
--    <meta property="og:title" content="ELAPTRA | IA para empresas, auditable y a precio fijo" />
--    <meta property="og:description" content="Diagnóstico, pilotos en 6 a 8 semanas y soporte mensual, con protección de datos y precios fijos en pesos." />
-+    <meta property="og:title" content="ELAPTRA | IA para empresas, auditable y con precios claros" />
-+    <meta property="og:description" content="Un proceso funcionando en 4 a 8 semanas y soporte mensual, con protección de datos y precios claros en pesos." />
+     <meta property="og:title" content="ELAPTRA | IA para empresas, auditable y con precios claros" />
+-    <meta property="og:description" content="Un proceso funcionando en 4 a 8 semanas y soporte mensual, con protección de datos y precios claros en pesos." />
++    <meta property="og:description" content="Un proceso funcionando en 5 a 10 semanas y soporte mensual, con protección de datos y precios claros en pesos." />
      <meta property="og:url" content="https://[DOMINIO]/" />
      <meta property="og:locale" content="es_CO" />
      <meta property="og:locale:alternate" content="en_US" />
-diff --git a/src/components/Calculator.jsx b/src/components/Calculator.jsx
-index 9c030fd..0f34a0d 100644
---- a/src/components/Calculator.jsx
-+++ b/src/components/Calculator.jsx
-@@ -26,8 +26,8 @@ export default function Calculator() {
-   const hours = v.people * v.hours * WEEKS_PER_MONTH
-   const now = hours * v.cost
-   const saved = (now * v.share) / 100
--  const from = Math.max(1, Math.ceil(PRICES.pilot.min / saved))
--  const to = Math.max(1, Math.ceil(PRICES.pilot.max / saved))
-+  const from = Math.max(1, Math.ceil(PRICES.calculator.min / saved))
-+  const to = Math.max(1, Math.ceil(PRICES.calculator.max / saved))
-   const tooLong = from > MAX_PAYBACK_MONTHS
-   const show = { people: v.people, hours: v.hours, cost: money(v.cost, lang), share: `${v.share} %` }
- 
 diff --git a/src/components/Pricing.jsx b/src/components/Pricing.jsx
-index 7e93a02..3b0acb7 100644
+index 3b0acb7..a797ec0 100644
 --- a/src/components/Pricing.jsx
 +++ b/src/components/Pricing.jsx
-@@ -1,7 +1,7 @@
- import { useRef, useState } from 'react'
- import { useLang } from '../i18n/LangContext.jsx'
- import { PRICES } from '../data/prices.js'
--import { formatCOP, money } from '../lib/format.js'
-+import { money } from '../lib/format.js'
- import { setPlan } from '../lib/plan.js'
- import { cx } from '../lib/cx.js'
- import Section from './ui/Section.jsx'
-@@ -17,42 +17,42 @@ import Price from './ui/Price.jsx'
+@@ -17,60 +17,164 @@ import Price from './ui/Price.jsx'
  
  const TABS = ['co', 'sb']
  
--const PLANS = [
--  { id: 'assessment', n: 1, data: PRICES.assessment, credited: true },
--  { id: 'pilot', n: 2, data: PRICES.pilot, typical: true, rec: true },
--  { id: 'build', n: 3, data: PRICES.build, typical: true },
--  { id: 'support', n: 4, data: PRICES.support, typical: true, monthly: true },
-+// id: plan sent with the contact form (it must exist in PLANS of api/contact.js). k: copy keys pricing.<k>.*
-+const PACKAGES = [
-+  { id: 'basic', k: 'p1' },
-+  { id: 'intermediate', k: 'p2', rec: true },
-+  { id: 'complete', k: 'p3' },
-+  { id: 'extended', k: 'p4' },
+-// id: plan sent with the contact form (it must exist in PLANS of api/contact.js). k: copy keys pricing.<k>.*
+-const PACKAGES = [
+-  { id: 'basic', k: 'p1' },
+-  { id: 'intermediate', k: 'p2', rec: true },
+-  { id: 'complete', k: 'p3' },
+-  { id: 'extended', k: 'p4' },
+-]
+-
+ const EXTRAS = [
+   { k: 'x1', price: PRICES.assessment, unit: 'pricing.unit.once' },
+-  { k: 'x2', price: PRICES.support, unit: 'pricing.unit.month' },
+   { k: 'x3', price: PRICES.mediaModule, unit: 'pricing.unit.once', from: true },
+   { k: 'x4', price: PRICES.extraHour, unit: 'pricing.unit.hour' },
  ]
  
--function PlanCard({ plan }) {
-+const EXTRAS = [
-+  { k: 'x1', price: PRICES.assessment, unit: 'pricing.unit.once' },
-+  { k: 'x2', price: PRICES.support, unit: 'pricing.unit.month' },
-+  { k: 'x3', price: PRICES.mediaModule, unit: 'pricing.unit.once', from: true },
-+  { k: 'x4', price: PRICES.extraHour, unit: 'pricing.unit.hour' },
+-function PackageCard({ item }) {
++// Steps of the worked example (preparing quotes). who: copy key of the one who does it.
++const EXAMPLE = [
++  { k: 's1', who: 'ai' },
++  { k: 's2', who: 'ai' },
++  { k: 's3', who: 'team' },
++  { k: 's4', who: 'ai' },
 +]
 +
-+function PackageCard({ item }) {
++// What every client pays: a base price (2 months of servers and AI included), a monthly payment after that, and a share of the proven result.
++function HowYouPay() {
    const { t } = useLang()
--  const n = plan.n
-+  const { id, k, rec } = item
-+  const data = PRICES.packages[id]
+-  const { id, k, rec } = item
+-  const data = PRICES.packages[id]
++  const { min, max } = PRICES.result
    return (
--    <Cell marked={plan.rec} className={cx('flex flex-col', plan.rec ? 'order-first xl:order-none' : '')}>
--      <h3 className="text-h3 font-medium text-ink xl:min-h-[2.6em]">{t(`pricing.c${n}.h`)}</h3>
--      <p className="mt-2 text-muted xl:min-h-[4.8em]">{t(`pricing.c${n}.p`)}</p>
-+    <Cell marked={rec} className={cx('flex flex-col', rec ? 'order-first xl:order-none' : '')}>
-+      <div className={cx('min-h-7 items-start', rec ? 'flex' : 'hidden sm:flex')}>{rec && <Badge strong>{t('pricing.rec')}</Badge>}</div>
-+      <h3 className={cx('text-h3 font-medium text-ink', rec ? 'mt-3' : 'sm:mt-3')}>{t(`pricing.${k}.h`)}</h3>
-+      <p className="mt-2 text-muted xl:min-h-[6.4em]">{t(`pricing.${k}.p`)}</p>
-       <p className="mt-5">
--        <Price data={plan.data} mode="range" className="font-head text-price font-light text-ink" />
--        <span className="mt-1 block text-sm text-muted">{plan.monthly ? t('pricing.unit.month') : t('pricing.unit.range')}</span>
+-    <Cell marked={rec} className={cx('flex flex-col', rec ? 'order-first xl:order-none' : '')}>
+-      <div className={cx('min-h-7 items-start', rec ? 'flex' : 'hidden sm:flex')}>{rec && <Badge strong>{t('pricing.rec')}</Badge>}</div>
+-      <h3 className={cx('text-h3 font-medium text-ink', rec ? 'mt-3' : 'sm:mt-3')}>{t(`pricing.${k}.h`)}</h3>
+-      <p className="mt-2 text-muted xl:min-h-[6.4em]">{t(`pricing.${k}.p`)}</p>
+-      <p className="mt-5">
+-        <span className="block text-sm sm:min-h-5 text-muted">{data.from ? t('pricing.from') : ''}</span>
+-        <Price data={data.price} className="font-head text-price font-light text-ink" />
+-        <span className="mt-1 block text-sm text-muted">{t('pricing.unit.once')}</span>
 -      </p>
--      {plan.typical && (
--        <p className="mt-1 text-sm text-muted">
--          <Price data={plan.data} mode="typical" />
+-      <CheckList className="mt-5" items={[t(`pricing.${k}.b1`), t(`pricing.${k}.b2`), t(`pricing.${k}.b3`)]} />
+-      <div className="mt-auto pt-6">
+-        <p className="mb-5 flex items-center gap-2 text-sm text-muted">
+-          <Icon name="clock" className="h-4 w-4" />
+-          {t('pricing.weeks', { a: data.weeks[0], b: data.weeks[1] })}
 -        </p>
--      )}
--      {plan.rec && (
--        <Badge strong className="mt-3 self-start">
--          {t('pricing.rec')}
--        </Badge>
--      )}
--      {plan.credited && <Badge className="mt-3 self-start">{t('pricing.credited')}</Badge>}
--      <CheckList className="mt-5" items={[t(`pricing.c${n}.b1`), t(`pricing.c${n}.b2`), t(`pricing.c${n}.b3`)]} />
--      <p className="mt-5 flex items-center gap-2 text-sm text-muted">
--        <Icon name="clock" className="h-4 w-4" />
--        {t(`pricing.c${n}.dur`)}
-+        <span className="block text-sm sm:min-h-5 text-muted">{data.from ? t('pricing.from') : ''}</span>
-+        <Price data={data.price} className="font-head text-price font-light text-ink" />
-+        <span className="mt-1 block text-sm text-muted">{t('pricing.unit.once')}</span>
-       </p>
-+      <CheckList className="mt-5" items={[t(`pricing.${k}.b1`), t(`pricing.${k}.b2`), t(`pricing.${k}.b3`)]} />
-       <div className="mt-auto pt-6">
--        <Button href="#contact" size="sm" variant={plan.rec ? 'primary' : 'ghost'} className="w-full" onClick={() => setPlan(plan.id)}>
-+        <p className="mb-5 flex items-center gap-2 text-sm text-muted">
-+          <Icon name="clock" className="h-4 w-4" />
-+          {t('pricing.weeks', { a: data.weeks[0], b: data.weeks[1] })}
-+        </p>
-+        <Button href="#contact" size="sm" variant={rec ? 'primary' : 'ghost'} className="w-full" onClick={() => setPlan(id)}>
-           {t('pricing.cta')}
-         </Button>
+-        <Button href="#contact" size="sm" variant={rec ? 'primary' : 'ghost'} className="w-full" onClick={() => setPlan(id)}>
+-          {t('pricing.cta')}
+-        </Button>
++    <CellGrid className="lg:grid-cols-3">
++      <Cell marked>
++        <h3 className="text-h3 font-medium text-ink">{t('pricing.m.base.h')}</h3>
++        <Price data={PRICES.lowest} className="mt-3 block font-head text-h2 font-light text-accent-ink" />
++        <p className="mt-1 text-sm text-muted">{t('pricing.unit.once')}</p>
++        <p className="mt-5 text-muted">{t('pricing.m.base.p')}</p>
++      </Cell>
++      <Cell>
++        <h3 className="text-h3 font-medium text-ink">{t('pricing.m.mon.h')}</h3>
++        <Price data={PRICES.support} className="mt-3 block font-head text-h2 font-light text-accent-ink" />
++        <p className="mt-1 text-sm text-muted">{t('pricing.m.mon.u')}</p>
++        <p className="mt-5 text-muted">{t('pricing.m.mon.p')}</p>
++      </Cell>
++      <Cell>
++        <h3 className="text-h3 font-medium text-ink">{t('pricing.m.res.h')}</h3>
++        <p className="mt-3 font-head text-h2 font-light text-accent-ink">{t('pricing.m.res.v', { min, max })}</p>
++        <p className="mt-1 text-sm text-muted">{t('pricing.m.res.u')}</p>
++        <p className="mt-5 text-muted">{t('pricing.m.res.p')}</p>
++      </Cell>
++    </CellGrid>
++  )
++}
++
++// Native <details>: closed at first; keyboard and screen readers work without any state.
++function CaseList() {
++  const { lang, t } = useLang()
++  return (
++    <details className="group mt-6 overflow-hidden rounded-md border border-line bg-surface">
++      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-8 gap-y-4 p-6 hover:bg-surface-tint lg:px-8 [&::-webkit-details-marker]:hidden">
++        <span>
++          <span className="block font-head text-h3 font-medium text-ink">{t('pricing.list.h')}</span>
++          <span className="mt-1 block text-muted">{t('pricing.list.sub', { n: PRICES.cases.length, v: money(PRICES.lowest, lang) })}</span>
++        </span>
++        <span className="flex items-center gap-2 font-medium text-accent-ink">
++          <span className="group-open:hidden">{t('pricing.list.open')}</span>
++          <span className="hidden group-open:inline">{t('pricing.list.close')}</span>
++          <Icon name="chevron" className="h-5 w-5 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
++        </span>
++      </summary>
++      <p className="border-t border-line px-6 pt-6 text-muted lg:px-8">{t('pricing.list.p', { v: money(PRICES.support, lang) })}</p>
++      <ul className="divide-y divide-line">
++        {PRICES.cases.map(({ id, k, price, weeks }) => (
++          <li key={id} className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-4 p-6 md:grid-cols-[1fr_auto_auto] md:gap-x-8 lg:px-8">
++            <div className="col-span-2 md:col-span-1">
++              <h4 className="font-medium text-ink">{t(`pricing.${k}.h`)}</h4>
++              <p className="mt-1 text-muted">{t(`pricing.${k}.p`)}</p>
++            </div>
++            <div className="md:w-44 md:text-right">
++              <Price data={price} className="font-head text-price font-light text-ink" />
++              <p className="text-sm text-muted">{t('pricing.weeks', { a: weeks[0], b: weeks[1] })}</p>
++            </div>
++            <Button href="#contact" size="sm" variant="ghost" aria-label={`${t('pricing.list.cta')}: ${t(`pricing.${k}.h`)}`} onClick={() => setPlan(id)}>
++              {t('pricing.list.cta')}
++            </Button>
++          </li>
++        ))}
++      </ul>
++    </details>
++  )
++}
++
++function OtherCase() {
++  const { t } = useLang()
++  return (
++    <Card highlight className="mt-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-12">
++      <div>
++        <h3 className="text-h3 font-medium text-ink">{t('pricing.other.h')}</h3>
++        <p className="mt-2 max-w-[60ch] text-muted">{t('pricing.other.p')}</p>
        </div>
-@@ -60,6 +60,43 @@ function PlanCard({ plan }) {
+-    </Cell>
++      <Button href="#contact" className="shrink-0" onClick={() => setPlan('call')}>
++        {t('pricing.other.cta')}
++      </Button>
++    </Card>
    )
  }
  
-+function PayByResult() {
-+  const { t } = useLang()
-+  const { min, max, months } = PRICES.result
++function AverageAndExample() {
++  const { lang, t } = useLang()
++  const { min, max } = PRICES.result
++  const quotes = PRICES.cases.find((c) => c.id === 'quotes')
 +  return (
-+    <Card className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-12">
-+      <div>
-+        <Badge>{t('pricing.r.eyebrow')}</Badge>
-+        <h3 className="mt-3 text-h3 font-medium text-ink">{t('pricing.r.h')}</h3>
-+        <p className="mt-2 text-muted">{t('pricing.r.p', { min, max })}</p>
-+      </div>
-+      <CheckList className="lg:self-center" items={[t('pricing.r.b1'), t('pricing.r.b2'), t('pricing.r.b3', { m: months })]} />
-+    </Card>
++    <CellGrid className="mt-12 lg:grid-cols-2">
++      <Cell marked className="flex flex-col justify-center">
++        <h3 className="text-h3 font-medium text-ink">{t('pricing.avg.h')}</h3>
++        <Price data={PRICES.average} className="mt-3 block font-head text-h2 font-light text-accent-ink" />
++        <p className="mt-1 text-sm text-muted">{t('pricing.unit.once')}</p>
++        <p className="mt-5 text-muted">{t('pricing.avg.p', { n: PRICES.cases.length, s: money(PRICES.support, lang) })}</p>
++      </Cell>
++      <Cell>
++        <h3 className="text-h3 font-medium text-ink">{t('pricing.eg.h')}</h3>
++        <p className="mt-2 text-muted">{t('pricing.eg.p')}</p>
++        <ol className="mt-5 divide-y divide-line border-y border-line">
++          {EXAMPLE.map(({ k, who }) => (
++            <li key={k} className="flex items-center justify-between gap-4 py-3 text-ink">
++              <span>{t(`pricing.eg.${k}`)}</span>
++              <span className="shrink-0">
++                <Badge strong={who === 'ai'}>{t(`pricing.eg.${who}`)}</Badge>
++              </span>
++            </li>
++          ))}
++        </ol>
++        <dl className="mt-5 space-y-2">
++          <div className="flex flex-wrap justify-between gap-x-6">
++            <dt className="text-muted">{t('pricing.eg.base')}</dt>
++            <dd className="font-medium text-ink">{money(quotes.price, lang)}</dd>
++          </div>
++          <div className="flex flex-wrap justify-between gap-x-6">
++            <dt className="text-muted">{t('pricing.eg.mon')}</dt>
++            <dd className="font-medium text-ink">{t('pricing.eg.monv', { v: money(PRICES.support, lang) })}</dd>
++          </div>
++          <div className="flex flex-wrap justify-between gap-x-6">
++            <dt className="text-muted">{t('pricing.eg.res')}</dt>
++            <dd className="font-medium text-ink">{t('pricing.eg.resv', { min, max, v: money(quotes.price, lang) })}</dd>
++          </div>
++        </dl>
++      </Cell>
++    </CellGrid>
 +  )
 +}
 +
-+function Extras() {
-+  const { t } = useLang()
-+  return (
-+    <>
-+      <h3 className="mb-6 mt-12 text-h3 font-medium text-ink">{t('pricing.x.h')}</h3>
-+      <CellGrid className="sm:grid-cols-2 xl:grid-cols-4">
-+        {EXTRAS.map((x) => (
-+          <Cell key={x.k} className="flex flex-col">
-+            <h4 className="font-medium text-ink">{t(`pricing.${x.k}.h`)}</h4>
-+            <p className="mt-2 text-sm text-muted">{t(`pricing.${x.k}.p`)}</p>
-+            <p className="mt-auto pt-5 text-sm text-muted">
-+              {x.from && <span className="block">{t('pricing.from')}</span>}
-+              <Price data={x.price} className="font-head text-lg font-light text-ink" />
-+              <span className="block">{t(x.unit)}</span>
-+            </p>
-+          </Cell>
-+        ))}
-+      </CellGrid>
-+    </>
-+  )
-+}
++// Illustration only: a made-up net improvement and the middle percentage.
++const RESULT_EXAMPLE = { net: 50000000, share: 0.2 }
 +
- function FreeCall() {
-   const { t } = useLang()
+ function PayByResult() {
+-  const { t } = useLang()
+-  const { min, max, months } = PRICES.result
++  const { lang, t } = useLang()
++  const { net, share } = RESULT_EXAMPLE
    return (
-@@ -156,11 +193,13 @@ export default function Pricing() {
-       <div role="tabpanel" id="panel-co" aria-labelledby="tab-co" hidden={tab !== 'co'}>
-         <FreeCall />
-         <CellGrid className="sm:grid-cols-2 xl:grid-cols-4">
--          {PLANS.map((plan) => (
--            <PlanCard key={plan.id} plan={plan} />
-+          {PACKAGES.map((item) => (
-+            <PackageCard key={item.id} item={item} />
-           ))}
-         </CellGrid>
--        <p className="mt-6 text-sm text-muted">{t('pricing.extra', { min: formatCOP(PRICES.extraHour.min, lang), max: formatCOP(PRICES.extraHour.max, lang) })}</p>
-+        <p className="mt-6 max-w-[70ch] text-muted">{t('pricing.up', { v: money(PRICES.packages.complete.price - PRICES.packages.intermediate.price, lang) })}</p>
-+        <PayByResult />
-+        <Extras />
+     <Card className="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-12">
+       <div>
+-        <Badge>{t('pricing.r.eyebrow')}</Badge>
+-        <h3 className="mt-3 text-h3 font-medium text-ink">{t('pricing.r.h')}</h3>
+-        <p className="mt-2 text-muted">{t('pricing.r.p', { min, max })}</p>
++        <h3 className="text-h3 font-medium text-ink">{t('pricing.r.h')}</h3>
++        <p className="mt-2 text-muted">{t('pricing.r.p')}</p>
++        <p className="mt-4 text-muted">{t('pricing.r.eg', { n: money(net, lang), v: money(net * share, lang) })}</p>
+       </div>
+-      <CheckList className="lg:self-center" items={[t('pricing.r.b1'), t('pricing.r.b2'), t('pricing.r.b3', { m: months })]} />
++      <ol className="list-decimal space-y-2 pl-5 text-ink marker:text-accent-ink">
++        <li>{t('pricing.r.b1')}</li>
++        <li>{t('pricing.r.b2')}</li>
++        <li>{t('pricing.r.b3')}</li>
++        <li>{t('pricing.r.b4', { m: PRICES.result.months })}</li>
++      </ol>
+     </Card>
+   )
+ }
+@@ -80,7 +184,7 @@ function Extras() {
+   return (
+     <>
+       <h3 className="mb-6 mt-12 text-h3 font-medium text-ink">{t('pricing.x.h')}</h3>
+-      <CellGrid className="sm:grid-cols-2 xl:grid-cols-4">
++      <CellGrid className="md:grid-cols-3">
+         {EXTRAS.map((x) => (
+           <Cell key={x.k} className="flex flex-col">
+             <h4 className="font-medium text-ink">{t(`pricing.${x.k}.h`)}</h4>
+@@ -191,13 +295,10 @@ export default function Pricing() {
        </div>
  
-       <div role="tabpanel" id="panel-sb" aria-labelledby="tab-sb" hidden={tab !== 'sb'}>
-diff --git a/src/components/Services.jsx b/src/components/Services.jsx
-deleted file mode 100644
-index bf33dea..0000000
---- a/src/components/Services.jsx
-+++ /dev/null
-@@ -1,41 +0,0 @@
--import { useLang } from '../i18n/LangContext.jsx'
--import { PRICES } from '../data/prices.js'
--import Section from './ui/Section.jsx'
--import SectionHead from './ui/SectionHead.jsx'
--import CellGrid, { Cell } from './ui/CellGrid.jsx'
--import IconTile from './ui/IconTile.jsx'
--import CheckList from './ui/CheckList.jsx'
--import Price from './ui/Price.jsx'
--
--const ITEMS = [
--  { n: 1, icon: 'file', data: PRICES.assessment, monthly: false },
--  { n: 2, icon: 'flow', data: PRICES.pilot, monthly: false },
--  { n: 3, icon: 'chat', data: PRICES.build, monthly: false },
--  { n: 4, icon: 'shield', data: PRICES.support, monthly: true },
--]
--
--export default function Services() {
--  const { t } = useLang()
--  return (
--    <Section id="services" tone="alt" labelledBy="services-title">
--      <SectionHead id="services-title" eyebrow={t('services.eyebrow')} title={t('services.h2')} lead={t('services.lead')} />
--      <CellGrid className="sm:grid-cols-2 xl:grid-cols-4">
--        {ITEMS.map((it) => (
--          <Cell key={it.n} className="flex flex-col">
--              <IconTile name={it.icon} />
--              <h3 className="mt-5 text-h3 font-medium text-ink">{t(`services.s${it.n}.h`)}</h3>
--              <p className="mt-2 text-muted">{t(`services.s${it.n}.p`)}</p>
--              <CheckList
--                className="mt-5"
--                items={[t(`services.s${it.n}.b1`), t(`services.s${it.n}.b2`), t(`services.s${it.n}.b3`)]}
--              />
--              <p className="mt-auto pt-5 text-sm text-muted">
--                {t('services.from')} <Price data={it.data} mode="from" className="font-head text-lg font-normal text-ink" />{' '}
--                {it.monthly ? t('pricing.unit.month') : t('pricing.unit.range')}
--              </p>
--          </Cell>
--        ))}
--      </CellGrid>
--    </Section>
--  )
--}
-diff --git a/src/components/ui/Price.jsx b/src/components/ui/Price.jsx
-index 4a5c370..6261e34 100644
---- a/src/components/ui/Price.jsx
-+++ b/src/components/ui/Price.jsx
-@@ -1,16 +1,8 @@
- import { useLang } from '../../i18n/LangContext.jsx'
- import { money } from '../../lib/format.js'
- 
--// mode 'range'   -> $12.000.000 – $20.000.000   (data = { min, max })
--// mode 'from'    -> $12.000.000                 (data = { min })
--// mode 'typical' -> "Valor típico: $15.000.000" (data = { typical })
--// mode 'single'  -> $390.000                    (data = a plain number)
--export default function Price({ data, mode = 'single', className = '' }) {
--  const { lang, t } = useLang()
--  let text
--  if (mode === 'range') text = money(data.min, lang) + ' \u2013 ' + money(data.max, lang)
--  else if (mode === 'from') text = money(data.min, lang)
--  else if (mode === 'typical') text = t('pricing.typical', { v: money(data.typical, lang) })
--  else text = money(data, lang)
--  return <span className={className}>{text}</span>
-+// data: a plain number in COP -> $390.000
-+export default function Price({ data, className = '' }) {
-+  const { lang } = useLang()
-+  return <span className={className}>{money(data, lang)}</span>
- }
+       <div role="tabpanel" id="panel-co" aria-labelledby="tab-co" hidden={tab !== 'co'}>
+-        <FreeCall />
+-        <CellGrid className="sm:grid-cols-2 xl:grid-cols-4">
+-          {PACKAGES.map((item) => (
+-            <PackageCard key={item.id} item={item} />
+-          ))}
+-        </CellGrid>
+-        <p className="mt-6 max-w-[70ch] text-muted">{t('pricing.up', { v: money(PRICES.packages.complete.price - PRICES.packages.intermediate.price, lang) })}</p>
++        <HowYouPay />
++        <CaseList />
++        <OtherCase />
++        <AverageAndExample />
+         <PayByResult />
+         <Extras />
+       </div>
 diff --git a/src/content/en/calc.js b/src/content/en/calc.js
-index 3beade3..bf9add6 100644
+index bf9add6..c712eb9 100644
 --- a/src/content/en/calc.js
 +++ b/src/content/en/calc.js
 @@ -2,7 +2,7 @@
  export default {
    "calc.eyebrow": "Calculator",
    "calc.h2": "What does it cost you *to do it by hand?*",
--  "calc.lead": "Enter the numbers for one repetitive task and compare them with the price of a pilot.",
-+  "calc.lead": "Enter the numbers for one repetitive task and compare them with the price of our packages.",
+-  "calc.lead": "Enter the numbers for one repetitive task and compare them with the price of our packages.",
++  "calc.lead": "Enter the numbers for one repetitive task and compare them with our prices.",
    "calc.people": "People doing the task",
    "calc.hours": "Hours a week per person",
    "calc.cost": "Cost of one hour of work, in COP",
@@ -286,254 +289,230 @@ index 3beade3..bf9add6 100644
    "calc.save": "You could recover",
    "calc.month": "a month",
    "calc.h": "{h} hours a month",
--  "calc.payback": "A pilot would pay for itself in",
-+  "calc.payback": "A package would pay for itself in",
+-  "calc.payback": "A package would pay for itself in",
++  "calc.payback": "The automation would pay for itself in",
    "calc.range": "{a} to {b} months",
    "calc.one": "{a} months",
    "calc.ok": "This is a first idea. In the assessment we measure your real times.",
--  "calc.low": "With these numbers, a pilot would take more than two years to pay for itself. It may not suit you, and we will tell you so on the call.",
-+  "calc.low": "With these numbers, a package would take more than two years to pay for itself. It may not suit you, and we will tell you so on the call.",
+-  "calc.low": "With these numbers, a package would take more than two years to pay for itself. It may not suit you, and we will tell you so on the call.",
++  "calc.low": "With these numbers, the automation would take more than two years to pay for itself. It may not suit you, and we will tell you so on the call.",
    "calc.cta": "Send my numbers",
    "calc.msg": "My numbers: {p} people, {h} hours a week each, {c} COP per hour. It costs {now} COP a month today and I think {s} % can be automated.",
--  "calc.note": "The starting values are an example. We use 4.33 weeks per month and the pilot price range, without VAT or monthly support. This is an estimate, not a quote.",
-+  "calc.note": "The starting values are an example. We use 4.33 weeks per month and the prices from Basic to Complete, without VAT or monthly support. This is an estimate, not a quote.",
+-  "calc.note": "The starting values are an example. We use 4.33 weeks per month and the prices from Basic to Complete, without VAT or monthly support. This is an estimate, not a quote.",
++  "calc.note": "The starting values are an example. We use 4.33 weeks per month and the lowest and highest base prices on our list, without VAT, monthly payments or pay by result. This is an estimate, not a quote.",
  }
 diff --git a/src/content/en/faq.js b/src/content/en/faq.js
-index 8cb79c6..f0e3b95 100644
+index f0e3b95..1f936b5 100644
 --- a/src/content/en/faq.js
 +++ b/src/content/en/faq.js
-@@ -7,12 +7,12 @@ export default {
-   "faq.a1": "No. The assessment reviews what state it is in and what is needed before we build.",
+@@ -8,11 +8,11 @@ export default {
    "faq.q2": "Does my data leave my company?",
    "faq.a2": "We decide it together: which data goes to a model, how it is hidden and what is logged. We can also evaluate options that keep the data inside your own infrastructure.",
--  "faq.q3": "How long does a pilot take?",
--  "faq.a3": "Between 6 and 8 weeks from the day we approve the scope, for one specific process.",
-+  "faq.q3": "How long does a project take?",
-+  "faq.a3": "Between 4 and 8 weeks from the day we approve the scope, depending on the package. Extended takes 11 to 13.",
+   "faq.q3": "How long does a project take?",
+-  "faq.a3": "Between 4 and 8 weeks from the day we approve the scope, depending on the package. Extended takes 11 to 13.",
++  "faq.a3": "Between 5 and 10 weeks from the day we approve the scope, depending on the task.",
    "faq.q4": "What do the prices include?",
--  "faq.a4": "The scope defined in writing. Prices do not include VAT. Scope changes are quoted separately, by the hour.",
--  "faq.q5": "What if the pilot does not deliver the expected result?",
--  "faq.a5": "We agree a success metric before starting. If it is not met, we review it with you and you decide whether to adjust or stop. The assessment is credited to the pilot.",
-+  "faq.a4": "The scope defined in writing, the before-and-after measurement and 2 months of servers. Prices do not include VAT. Scope changes are quoted separately, by the hour.",
-+  "faq.q5": "What if it does not deliver the expected result?",
-+  "faq.a5": "We agree a success metric before starting. If it is not met, we review it with you and you decide whether to adjust or stop. If you chose pay by result and there is no proven improvement, you do not pay the variable part.",
+-  "faq.a4": "The scope defined in writing, the before-and-after measurement and 2 months of servers. Prices do not include VAT. Scope changes are quoted separately, by the hour.",
++  "faq.a4": "The base price covers the scope defined in writing, the before-and-after measurement, one training session and 2 months of servers and AI. After that there is a monthly payment for servers, AI and support. It does not include VAT or pay by result. Scope changes are quoted separately, by the hour.",
+   "faq.q5": "What if it does not deliver the expected result?",
+-  "faq.a5": "We agree a success metric before starting. If it is not met, we review it with you and you decide whether to adjust or stop. If you chose pay by result and there is no proven improvement, you do not pay the variable part.",
++  "faq.a5": "We agree a success metric before starting. If it is not met, we review it with you and you decide whether to adjust or stop. With no proven improvement there is no pay by result: you only pay the base and the monthly payments.",
    "faq.q6": "Do you work with companies outside Bogotá?",
    "faq.a6": "Yes. We work remotely with companies across Colombia.",
    "faq.q7": "Which AI models do you use?",
 diff --git a/src/content/en/hero.js b/src/content/en/hero.js
-index 8d7182e..246a042 100644
+index 246a042..0a517c7 100644
 --- a/src/content/en/hero.js
 +++ b/src/content/en/hero.js
-@@ -3,12 +3,12 @@ export default {
+@@ -3,10 +3,10 @@ export default {
    "hero.eyebrow": "AI consulting for companies in Colombia",
    "hero.title1": "Artificial intelligence",
    "hero.title_hl": "you can audit.",
--  "hero.lead": "We design and build AI around how your business really runs, with your data protected and every query logged. One real process live in 6 to 8 weeks, at a fixed price in pesos.",
-+  "hero.lead": "We design and build AI around how your business really runs, with your data protected and every query logged. One real process live in as little as 4 weeks, with the price in pesos before you start.",
+-  "hero.lead": "We design and build AI around how your business really runs, with your data protected and every query logged. One real process live in as little as 4 weeks, with the price in pesos before you start.",
++  "hero.lead": "We design and build AI around how your business really runs, with your data protected and every query logged. One real process live in as little as 5 weeks, with the base price in pesos before you start.",
    "hero.cta1": "Book a free call",
    "hero.cta2": "Try the demo",
--  "hero.chip1": "Pilot in 6 to 8 weeks",
-+  "hero.chip1": "One process live in 4 to 8 weeks",
+-  "hero.chip1": "One process live in 4 to 8 weeks",
++  "hero.chip1": "One process live in 5 to 10 weeks",
    "hero.chip2": "Data-protection review included",
--  "hero.chip3": "Fixed prices in COP",
-+  "hero.chip3": "Clear prices in COP",
+   "hero.chip3": "Clear prices in COP",
    "hero.card.title": "Illustrative example of the method",
-   "hero.card.r1": "A customer email",
-   "hero.card.c1": "Personal data hidden",
 diff --git a/src/content/en/how.js b/src/content/en/how.js
-index 58a343c..0a3b064 100644
+index 0a3b064..648853e 100644
 --- a/src/content/en/how.js
 +++ b/src/content/en/how.js
-@@ -8,15 +8,15 @@ export default {
-   "how.st2.h": "Assessment",
-   "how.st2.p": "We review processes, data and risks, and rank by return.",
+@@ -10,13 +10,13 @@ export default {
    "how.st2.d": "2 weeks",
--  "how.st3.h": "Pilot",
-+  "how.st3.h": "Build",
+   "how.st3.h": "Build",
    "how.st3.p": "We build one real process, measure it against the agreed metric and document it.",
--  "how.st3.d": "6 to 8 weeks",
-+  "how.st3.d": "4 to 8 weeks",
+-  "how.st3.d": "4 to 8 weeks",
++  "how.st3.d": "5 to 10 weeks",
    "how.st4.h": "Support and scale",
    "how.st4.p": "We keep what works running and extend it to new processes.",
    "how.st4.d": "Monthly",
    "how.out": "You receive",
    "how.st1.out": "A clear answer: whether it suits you and where to start.",
    "how.st2.out": "A prioritized plan with estimated return.",
--  "how.st3.out": "A working process, with training and documentation.",
--  "how.st4.out": "A monthly log review and 8 improvement hours.",
-+  "how.st3.out": "A working process, measured and documented.",
-+  "how.st4.out": "A monthly access review and 3 improvement hours.",
+-  "how.st3.out": "A working process, measured and documented.",
++  "how.st3.out": "A working, measured process and a trained team.",
+   "how.st4.out": "A monthly access review and 3 improvement hours.",
  }
 diff --git a/src/content/en/pricing.js b/src/content/en/pricing.js
-index a8c9ad8..ee3bc2d 100644
+index ee3bc2d..bd9f46f 100644
 --- a/src/content/en/pricing.js
 +++ b/src/content/en/pricing.js
-@@ -1,45 +1,57 @@
+@@ -1,8 +1,8 @@
  // EN copy: pricing. Same keys in the other language folder.
  export default {
--  "pricing.eyebrow": "Services and pricing",
-+  "pricing.eyebrow": "Packages and pricing",
+-  "pricing.eyebrow": "Packages and pricing",
++  "pricing.eyebrow": "Pricing",
    "pricing.h2": "Clear prices, *before you start*",
--  "pricing.lead": "All amounts are in Colombian pesos and exclude VAT. The scope is fixed in writing before we start.",
-+  "pricing.lead": "Each package solves one process in your company. All amounts are in Colombian pesos and exclude VAT.",
+-  "pricing.lead": "Each package solves one process in your company. All amounts are in Colombian pesos and exclude VAT.",
++  "pricing.lead": "Every automation has a base price, a monthly payment and a pay-by-result part. Every case uses AI. All amounts are estimates in Colombian pesos and exclude VAT.",
    "pricing.tab.co": "Companies",
    "pricing.tab.sb": "Small business",
--  "pricing.free.h": "Assessment call",
-+  "pricing.free.h": "First call",
-   "pricing.free.p": "One hour to understand your operation and tell you whether AI makes sense. No cost, no commitment.",
+   "pricing.free.h": "First call",
+@@ -10,44 +10,65 @@ export default {
    "pricing.free.price": "Free",
    "pricing.free.cta": "Book a call",
--  "pricing.unit.range": "COP + VAT",
-+  "pricing.unit.once": "COP + VAT, one payment",
-   "pricing.unit.month": "COP per month + VAT",
--  "pricing.typical": "Typical value: {v}",
-+  "pricing.unit.hour": "COP per hour + VAT",
-+  "pricing.from": "From",
-+  "pricing.weeks": "{a} to {b} weeks",
-   "pricing.rec": "Recommended starting point",
--  "pricing.credited": "Credited to the pilot",
+   "pricing.unit.once": "COP + VAT, one payment",
+-  "pricing.unit.month": "COP per month + VAT",
+   "pricing.unit.hour": "COP per hour + VAT",
+   "pricing.from": "From",
+   "pricing.weeks": "{a} to {b} weeks",
+-  "pricing.rec": "Recommended starting point",
    "pricing.cta": "Request a proposal",
--  "pricing.c1.h": "AI and data-risk assessment",
--  "pricing.c1.p": "What to automate, with which data, and what to protect.",
--  "pricing.c1.b1": "Map of candidate processes",
--  "pricing.c1.b2": "Review of data and risks",
--  "pricing.c1.b3": "Prioritized plan with estimated return",
--  "pricing.c1.dur": "2 weeks",
--  "pricing.c2.h": "One-process pilot",
--  "pricing.c2.p": "One real process in production, measured against an agreed metric.",
--  "pricing.c2.b1": "Scope and success metric in writing",
--  "pricing.c2.b2": "Query logging and data controls",
--  "pricing.c2.b3": "Training and documentation",
--  "pricing.c2.dur": "6 to 8 weeks",
--  "pricing.c3.h": "Custom build",
--  "pricing.c3.p": "AI integrated into your systems and several processes.",
--  "pricing.c3.b1": "Integration with your tools",
--  "pricing.c3.b2": "Testing, security and documentation",
--  "pricing.c3.b3": "Delivery in stages",
--  "pricing.c3.dur": "Depends on scope",
--  "pricing.c4.h": "Monthly support",
--  "pricing.c4.p": "Secure operation and continuous improvement.",
--  "pricing.c4.b1": "Monthly review of access logs",
--  "pricing.c4.b2": "8 improvement hours a month",
--  "pricing.c4.b3": "Incident handling",
--  "pricing.c4.dur": "Monthly",
--  "pricing.extra": "Extra hours outside the scope: ${min} to ${max} COP per hour + VAT.",
-+  "pricing.p1.h": "Basic",
-+  "pricing.p1.p": "One repetitive task automated with rules, without AI.",
-+  "pricing.p1.b1": "Flow, rules and error handling",
-+  "pricing.p1.b2": "Before-and-after measurement",
-+  "pricing.p1.b3": "2 months of servers included",
-+  "pricing.p2.h": "Intermediate",
-+  "pricing.p2.p": "An AI agent that reads, sorts or drafts, with approval from your team.",
-+  "pricing.p2.b1": "Personal data protected and every query logged",
-+  "pricing.p2.b2": "Before-and-after measurement",
-+  "pricing.p2.b3": "2 months of servers and AI included",
-+  "pricing.p3.h": "Complete",
-+  "pricing.p3.p": "The AI agent connected to your ERP or CRM.",
-+  "pricing.p3.b1": "Everything in Intermediate",
-+  "pricing.p3.b2": "Connection to one system that has an API",
-+  "pricing.p3.b3": "One training session for your team",
-+  "pricing.p4.h": "Extended",
-+  "pricing.p4.p": "For processes that use two systems and photos.",
-+  "pricing.p4.b1": "Everything in Complete",
-+  "pricing.p4.b2": "Connection to a second system",
-+  "pricing.p4.b3": "Module to store and analyze photos",
-+  "pricing.up": "Starting with Intermediate and want to connect your system later? Move to Complete and pay only the difference: {v} + VAT.",
-+  "pricing.r.eyebrow": "Optional",
-+  "pricing.r.h": "Pay by result",
-+  "pricing.r.p": "If your process is already measured, we can add a variable part: between {min} % and {max} % of the proven net improvement, depending on the goal and the impact.",
-+  "pricing.r.b1": "No proven improvement, no variable payment",
-+  "pricing.r.b2": "It is never more than what you paid for the package",
-+  "pricing.r.b3": "Measured monthly, paid quarterly, for {m} months at most",
-+  "pricing.x.h": "You can also add",
-+  "pricing.x1.h": "Assessment",
-+  "pricing.x1.p": "Process map, data risks and a plan with estimated return. It takes 2 weeks.",
-+  "pricing.x2.h": "Monthly support",
-+  "pricing.x2.p": "Servers and AI, alerts, access review and 3 improvement hours.",
-+  "pricing.x3.h": "Photo or video module",
-+  "pricing.x3.p": "Store and analyze files inside your solution. Usage is charged separately.",
-+  "pricing.x4.h": "Extra hour",
-+  "pricing.x4.p": "Work outside the scope, approved in writing.",
-   "pricing.sb.h": "AI agent for your business",
-   "pricing.sb.p": "An AI agent that takes over one repetitive task in your business, for a monthly fee.",
-   "pricing.sb.b1": "One task chosen with you, for example answering frequent customer questions",
-@@ -49,5 +61,5 @@ export default {
+-  "pricing.p1.h": "Basic",
+-  "pricing.p1.p": "One repetitive task automated with rules, without AI.",
+-  "pricing.p1.b1": "Flow, rules and error handling",
+-  "pricing.p1.b2": "Before-and-after measurement",
+-  "pricing.p1.b3": "2 months of servers included",
+-  "pricing.p2.h": "Intermediate",
+-  "pricing.p2.p": "An AI agent that reads, sorts or drafts, with approval from your team.",
+-  "pricing.p2.b1": "Personal data protected and every query logged",
+-  "pricing.p2.b2": "Before-and-after measurement",
+-  "pricing.p2.b3": "2 months of servers and AI included",
+-  "pricing.p3.h": "Complete",
+-  "pricing.p3.p": "The AI agent connected to your ERP or CRM.",
+-  "pricing.p3.b1": "Everything in Intermediate",
+-  "pricing.p3.b2": "Connection to one system that has an API",
+-  "pricing.p3.b3": "One training session for your team",
+-  "pricing.p4.h": "Extended",
+-  "pricing.p4.p": "For processes that use two systems and photos.",
+-  "pricing.p4.b1": "Everything in Complete",
+-  "pricing.p4.b2": "Connection to a second system",
+-  "pricing.p4.b3": "Module to store and analyze photos",
+-  "pricing.up": "Starting with Intermediate and want to connect your system later? Move to Complete and pay only the difference: {v} + VAT.",
+-  "pricing.r.eyebrow": "Optional",
+-  "pricing.r.h": "Pay by result",
+-  "pricing.r.p": "If your process is already measured, we can add a variable part: between {min} % and {max} % of the proven net improvement, depending on the goal and the impact.",
+-  "pricing.r.b1": "No proven improvement, no variable payment",
+-  "pricing.r.b2": "It is never more than what you paid for the package",
+-  "pricing.r.b3": "Measured monthly, paid quarterly, for {m} months at most",
++  "pricing.list.h": "Cases we have identified and their base price",
++  "pricing.list.p": "Every price includes 2 months of servers and AI. After that you pay {v} + VAT per month. AI does the work and your team reviews it.",
++  "pricing.list.cta": "Quote",
++  "pricing.c1.h": "Answer emails",
++  "pricing.c1.p": "Reads each email and leaves the reply ready to approve.",
++  "pricing.c2.h": "Search documents",
++  "pricing.c2.p": "You ask and it answers with the exact page.",
++  "pricing.c3.h": "Prepare quotes",
++  "pricing.c3.p": "Reads the request and leaves the quote ready in your ERP.",
++  "pricing.c4.h": "Record invoices",
++  "pricing.c4.p": "Takes out the data and enters it in your accounting software.",
++  "pricing.c5.h": "WhatsApp orders",
++  "pricing.c5.p": "Serves the customer and records the order in your ERP.",
++  "pricing.c6.h": "Prepare reports",
++  "pricing.c6.p": "Gathers data from two systems and writes the summary.",
++  "pricing.list.sub": "{n} AI cases, from {v}",
++  "pricing.list.open": "See prices",
++  "pricing.list.close": "Hide prices",
++  "pricing.other.h": "Don't see your case here?",
++  "pricing.other.p": "Book a free one-hour call. Tell us which task you want to stop doing by hand; we will tell you whether AI can do it and give you an estimated base price.",
++  "pricing.other.cta": "Book a call",
++  "pricing.avg.h": "On average, the base price of a complete automation is",
++  "pricing.avg.p": "This is the estimated average of the {n} cases on the list and it includes 2 months of servers and AI. After that you pay {s} + VAT per month. Pay by result is added to that.",
++  "pricing.eg.h": "Example: preparing quotes",
++  "pricing.eg.p": "A customer asks for prices by email. This is how the process works:",
++  "pricing.eg.s1": "Reads the email and takes out the products and quantities",
++  "pricing.eg.s2": "Builds the quote with the prices in your ERP",
++  "pricing.eg.s3": "Reviews and approves the quote",
++  "pricing.eg.s4": "Saves the quote in your ERP",
++  "pricing.eg.ai": "AI",
++  "pricing.eg.team": "Your team",
++  "pricing.eg.base": "Base price",
++  "pricing.eg.mon": "After 2 months",
++  "pricing.eg.monv": "{v} per month",
++  "pricing.eg.res": "Pay by result",
++  "pricing.eg.resv": "{min} % to {max} % of the improvement, {v} at most",
++  "pricing.m.base.h": "1. Base price, from",
++  "pricing.m.base.p": "You pay it once. It covers the AI agent, data protection, before-and-after measurement, training for your team and 2 months of servers and AI.",
++  "pricing.m.mon.h": "2. Monthly payment",
++  "pricing.m.mon.u": "COP + VAT per month, after the 2 months included",
++  "pricing.m.mon.p": "Servers, AI, alerts, access review and 3 improvement hours. The 2 months included count from the day we start building. If delivery takes longer, this payment starts on delivery.",
++  "pricing.m.res.h": "3. Pay by result",
++  "pricing.m.res.v": "{min} % to {max} %",
++  "pricing.m.res.u": "of the proven net improvement",
++  "pricing.m.res.p": "It depends on the goal and the impact. With no proven improvement, this part is $0. It is never more than the base price.",
++  "pricing.r.h": "How pay by result is calculated",
++  "pricing.r.p": "It applies to every case and the rules are put in writing before we start.",
++  "pricing.r.b1": "We measure your process before building, with at least 4 weeks of data",
++  "pricing.r.b2": "Every month we compare costs and sales with that measurement",
++  "pricing.r.b3": "We subtract what you paid for the base and the monthly payments",
++  "pricing.r.b4": "We charge the percentage every quarter, for {m} months at most",
++  "pricing.r.eg": "Made-up example: if the proven net improvement for the year is {n} and the percentage is 20 %, you pay {v} + VAT.",
+   "pricing.x.h": "You can also add",
+   "pricing.x1.h": "Assessment",
+   "pricing.x1.p": "Process map, data risks and a plan with estimated return. It takes 2 weeks.",
+-  "pricing.x2.h": "Monthly support",
+-  "pricing.x2.p": "Servers and AI, alerts, access review and 3 improvement hours.",
+   "pricing.x3.h": "Photo or video module",
+   "pricing.x3.p": "Store and analyze files inside your solution. Usage is charged separately.",
+   "pricing.x4.h": "Extra hour",
+@@ -61,5 +82,5 @@ export default {
    "pricing.sb.setup": "Initial setup",
    "pricing.sb.monthly": "Monthly fee",
    "pricing.sb.min": "Minimum commitment of {m} months: {total} + VAT",
--  "pricing.note": "Ranges depend on scope. After the call or the assessment you receive a fixed quote.",
-+  "pricing.note": "Scope and price are confirmed in writing before we start. More processes, 24/7 cameras and full apps are quoted separately.",
+-  "pricing.note": "Scope and price are confirmed in writing before we start. More processes, 24/7 cameras and full apps are quoted separately.",
++  "pricing.note": "The scope, the base price and the result percentage are confirmed in writing before we start. More systems, 24/7 cameras and full apps are quoted separately.",
  }
-diff --git a/src/content/en/services.js b/src/content/en/services.js
-deleted file mode 100644
-index 86b905a..0000000
---- a/src/content/en/services.js
-+++ /dev/null
-@@ -1,27 +0,0 @@
--// EN copy: services. Same keys in the other language folder.
--export default {
--  "services.eyebrow": "Services",
--  "services.h2": "From the first idea *to AI in production*",
--  "services.lead": "You start with a small step and decide each stage with real information.",
--  "services.from": "From",
--  "services.s1.h": "AI and data-risk assessment",
--  "services.s1.p": "Two weeks to learn which processes to automate and what you must protect.",
--  "services.s1.b1": "Map of candidate processes",
--  "services.s1.b2": "Review of data and risks",
--  "services.s1.b3": "Prioritized plan with estimated return",
--  "services.s2.h": "One-process pilot",
--  "services.s2.p": "One real process running, measured and documented.",
--  "services.s2.b1": "Scope and success metric in writing",
--  "services.s2.b2": "Query logging and data controls",
--  "services.s2.b3": "Training for your team",
--  "services.s3.h": "Custom build",
--  "services.s3.p": "We integrate the AI with your systems and several processes.",
--  "services.s3.b1": "Integration with your tools",
--  "services.s3.b2": "Testing and documentation",
--  "services.s3.b3": "Delivery in stages",
--  "services.s4.h": "Monthly support",
--  "services.s4.p": "We keep the solution running, secure and improving.",
--  "services.s4.b1": "Monthly review of access logs",
--  "services.s4.b2": "Improvement hours included",
--  "services.s4.b3": "Incident handling",
--}
 diff --git a/src/content/en/shell.js b/src/content/en/shell.js
-index f6b7968..d8a253d 100644
+index d8a253d..8968beb 100644
 --- a/src/content/en/shell.js
 +++ b/src/content/en/shell.js
 @@ -1,7 +1,7 @@
  // EN copy: shell. Same keys in the other language folder.
  export default {
--  "meta.title": "ELAPTRA | Auditable AI for companies, at fixed prices",
--  "meta.desc": "AI consulting for companies in Colombia: assessment, pilots live in 6 to 8 weeks and monthly support, with data protection and fixed prices in pesos.",
-+  "meta.title": "ELAPTRA | Auditable AI for companies, with clear prices",
-+  "meta.desc": "AI consulting for companies in Colombia: one process live in 4 to 8 weeks and monthly support, with data protection and clear prices in pesos.",
+   "meta.title": "ELAPTRA | Auditable AI for companies, with clear prices",
+-  "meta.desc": "AI consulting for companies in Colombia: one process live in 4 to 8 weeks and monthly support, with data protection and clear prices in pesos.",
++  "meta.desc": "AI consulting for companies in Colombia: one process live in 5 to 10 weeks and monthly support, with data protection and clear prices in pesos.",
    "nav.skip": "Skip to content",
    "nav.menu": "Open menu",
    "nav.demo": "Demo",
 diff --git a/src/content/en/value.js b/src/content/en/value.js
-index 68a2c05..dc9379b 100644
+index dc9379b..6aa89e3 100644
 --- a/src/content/en/value.js
 +++ b/src/content/en/value.js
 @@ -8,7 +8,7 @@ export default {
    "value.p2.h": "Protected data",
    "value.p2.p": "We hide personal data before sending it to a model and work in line with Colombian Law 1581 of 2012.",
    "value.p3.h": "Results in weeks",
--  "value.p3.p": "One real process live in 6 to 8 weeks, with a success metric agreed in advance.",
-+  "value.p3.p": "One real process live in 4 to 8 weeks, with a success metric agreed in advance.",
+-  "value.p3.p": "One real process live in 4 to 8 weeks, with a success metric agreed in advance.",
++  "value.p3.p": "One real process live in 5 to 10 weeks, with a success metric agreed in advance.",
    "value.p4.h": "Clear price in pesos",
-   "value.p4.p": "Scope and price fixed in writing before we start, in Colombian pesos.",
+-  "value.p4.p": "Scope and price fixed in writing before we start, in Colombian pesos.",
++  "value.p4.p": "Scope, base price and the pay-by-result rule in writing before we start, in Colombian pesos.",
  }
 diff --git a/src/content/es/calc.js b/src/content/es/calc.js
-index a75f97e..55fc24b 100644
+index 55fc24b..09989f0 100644
 --- a/src/content/es/calc.js
 +++ b/src/content/es/calc.js
 @@ -2,7 +2,7 @@
  export default {
    "calc.eyebrow": "Calculadora",
    "calc.h2": "¿Cuánto te cuesta *hacerlo a mano?*",
--  "calc.lead": "Pon los números de una tarea repetitiva y compáralos con el precio de un piloto.",
-+  "calc.lead": "Pon los números de una tarea repetitiva y compáralos con el precio de nuestros paquetes.",
+-  "calc.lead": "Pon los números de una tarea repetitiva y compáralos con el precio de nuestros paquetes.",
++  "calc.lead": "Pon los números de una tarea repetitiva y compáralos con nuestros precios.",
    "calc.people": "Personas que hacen la tarea",
    "calc.hours": "Horas a la semana por persona",
    "calc.cost": "Costo de una hora de trabajo, en COP",
@@ -541,271 +520,267 @@ index a75f97e..55fc24b 100644
    "calc.save": "Podrías recuperar",
    "calc.month": "al mes",
    "calc.h": "{h} horas al mes",
--  "calc.payback": "Un piloto se pagaría en",
-+  "calc.payback": "Un paquete se pagaría en",
+-  "calc.payback": "Un paquete se pagaría en",
++  "calc.payback": "La automatización se pagaría en",
    "calc.range": "{a} a {b} meses",
    "calc.one": "{a} meses",
    "calc.ok": "Es una primera idea. En el diagnóstico medimos tus tiempos reales.",
--  "calc.low": "Con estos números, un piloto tardaría más de dos años en pagarse. Tal vez no te convenga, y te lo diremos en la llamada.",
-+  "calc.low": "Con estos números, un paquete tardaría más de dos años en pagarse. Tal vez no te convenga, y te lo diremos en la llamada.",
+-  "calc.low": "Con estos números, un paquete tardaría más de dos años en pagarse. Tal vez no te convenga, y te lo diremos en la llamada.",
++  "calc.low": "Con estos números, la automatización tardaría más de dos años en pagarse. Tal vez no te convenga, y te lo diremos en la llamada.",
    "calc.cta": "Enviar mi cálculo",
    "calc.msg": "Mi cálculo: {p} personas, {h} horas a la semana cada una, {c} COP por hora. Hoy cuesta {now} COP al mes y creo que se puede automatizar el {s} %.",
--  "calc.note": "Los valores iniciales son un ejemplo. Usamos 4,33 semanas por mes y el rango de precio del piloto, sin IVA ni soporte mensual. Es una estimación, no una cotización.",
-+  "calc.note": "Los valores iniciales son un ejemplo. Usamos 4,33 semanas por mes y los precios del Básico al Completo, sin IVA ni soporte mensual. Es una estimación, no una cotización.",
+-  "calc.note": "Los valores iniciales son un ejemplo. Usamos 4,33 semanas por mes y los precios del Básico al Completo, sin IVA ni soporte mensual. Es una estimación, no una cotización.",
++  "calc.note": "Los valores iniciales son un ejemplo. Usamos 4,33 semanas por mes y el precio base más bajo y el más alto de nuestra lista, sin IVA, pagos mensuales ni pago por resultado. Es una estimación, no una cotización.",
  }
 diff --git a/src/content/es/faq.js b/src/content/es/faq.js
-index 9825f4e..abe9ebc 100644
+index abe9ebc..c98be6a 100644
 --- a/src/content/es/faq.js
 +++ b/src/content/es/faq.js
-@@ -7,12 +7,12 @@ export default {
-   "faq.a1": "No. El diagnóstico revisa en qué estado están y qué hace falta antes de construir.",
+@@ -8,11 +8,11 @@ export default {
    "faq.q2": "¿Mis datos salen de mi empresa?",
    "faq.a2": "Lo definimos contigo: qué datos se envían a un modelo, cómo se ocultan y qué queda registrado. También podemos evaluar opciones que mantengan los datos dentro de tu infraestructura.",
--  "faq.q3": "¿Cuánto tarda un piloto?",
--  "faq.a3": "Entre 6 y 8 semanas desde que aprobamos el alcance, para un proceso concreto.",
-+  "faq.q3": "¿Cuánto tarda un proyecto?",
-+  "faq.a3": "Entre 4 y 8 semanas desde que aprobamos el alcance, según el paquete. El Ampliado toma de 11 a 13.",
+   "faq.q3": "¿Cuánto tarda un proyecto?",
+-  "faq.a3": "Entre 4 y 8 semanas desde que aprobamos el alcance, según el paquete. El Ampliado toma de 11 a 13.",
++  "faq.a3": "Entre 5 y 10 semanas desde que aprobamos el alcance, según la tarea.",
    "faq.q4": "¿Qué incluyen los precios?",
--  "faq.a4": "El alcance definido por escrito. Los precios no incluyen IVA. Los cambios de alcance se cotizan aparte, por horas.",
--  "faq.q5": "¿Y si el piloto no da el resultado esperado?",
--  "faq.a5": "Acordamos una métrica de éxito antes de empezar. Si no se cumple, lo revisamos contigo y tú decides si ajustamos o paramos. El diagnóstico se abona al piloto.",
-+  "faq.a4": "El alcance definido por escrito, la medición del antes y el después y 2 meses de servidores. No incluyen IVA. Los cambios de alcance se cotizan aparte, por horas.",
-+  "faq.q5": "¿Y si no da el resultado esperado?",
-+  "faq.a5": "Acordamos una métrica de éxito antes de empezar. Si no se cumple, lo revisamos contigo y tú decides si ajustamos o paramos. Si contrataste pago por resultado y no hay mejora comprobada, no pagas la parte variable.",
+-  "faq.a4": "El alcance definido por escrito, la medición del antes y el después y 2 meses de servidores. No incluyen IVA. Los cambios de alcance se cotizan aparte, por horas.",
++  "faq.a4": "El precio base cubre el alcance definido por escrito, la medición del antes y el después, una capacitación y 2 meses de servidores e IA. Después hay un pago mensual por servidores, IA y soporte. No incluye IVA ni el pago por resultado. Los cambios de alcance se cotizan aparte, por horas.",
+   "faq.q5": "¿Y si no da el resultado esperado?",
+-  "faq.a5": "Acordamos una métrica de éxito antes de empezar. Si no se cumple, lo revisamos contigo y tú decides si ajustamos o paramos. Si contrataste pago por resultado y no hay mejora comprobada, no pagas la parte variable.",
++  "faq.a5": "Acordamos una métrica de éxito antes de empezar. Si no se cumple, lo revisamos contigo y tú decides si ajustamos o paramos. Sin mejora comprobada no hay pago por resultado: solo pagas la base y los pagos mensuales.",
    "faq.q6": "¿Trabajan con empresas fuera de Bogotá?",
    "faq.a6": "Sí. Trabajamos de forma remota con empresas de todo Colombia.",
    "faq.q7": "¿Qué modelos de IA usan?",
 diff --git a/src/content/es/hero.js b/src/content/es/hero.js
-index f01fd3f..dd938e7 100644
+index dd938e7..ad78fe0 100644
 --- a/src/content/es/hero.js
 +++ b/src/content/es/hero.js
-@@ -3,12 +3,12 @@ export default {
+@@ -3,10 +3,10 @@ export default {
    "hero.eyebrow": "Consultoría de IA para empresas en Colombia",
    "hero.title1": "Inteligencia artificial",
    "hero.title_hl": "que se puede auditar.",
--  "hero.lead": "Diseñamos e implementamos IA a la medida de tu operación, con tus datos protegidos y cada consulta registrada. Un proceso real funcionando en 6 a 8 semanas, a precio fijo en pesos.",
-+  "hero.lead": "Diseñamos e implementamos IA a la medida de tu operación, con tus datos protegidos y cada consulta registrada. Un proceso real funcionando desde 4 semanas, con el precio en pesos antes de empezar.",
+-  "hero.lead": "Diseñamos e implementamos IA a la medida de tu operación, con tus datos protegidos y cada consulta registrada. Un proceso real funcionando desde 4 semanas, con el precio en pesos antes de empezar.",
++  "hero.lead": "Diseñamos e implementamos IA a la medida de tu operación, con tus datos protegidos y cada consulta registrada. Un proceso real funcionando desde 5 semanas, con el precio base en pesos antes de empezar.",
    "hero.cta1": "Agenda una llamada gratis",
    "hero.cta2": "Probar la demostración",
--  "hero.chip1": "Piloto en 6 a 8 semanas",
-+  "hero.chip1": "Un proceso funcionando en 4 a 8 semanas",
+-  "hero.chip1": "Un proceso funcionando en 4 a 8 semanas",
++  "hero.chip1": "Un proceso funcionando en 5 a 10 semanas",
    "hero.chip2": "Revisión de protección de datos incluida",
--  "hero.chip3": "Precios fijos en COP",
-+  "hero.chip3": "Precios claros en COP",
+   "hero.chip3": "Precios claros en COP",
    "hero.card.title": "Ejemplo ilustrativo del método",
-   "hero.card.r1": "Correo de un cliente",
-   "hero.card.c1": "Datos personales ocultos",
 diff --git a/src/content/es/how.js b/src/content/es/how.js
-index 9965d3b..729e05e 100644
+index 729e05e..a006fe8 100644
 --- a/src/content/es/how.js
 +++ b/src/content/es/how.js
-@@ -8,15 +8,15 @@ export default {
-   "how.st2.h": "Diagnóstico",
-   "how.st2.p": "Revisamos procesos, datos y riesgos, y priorizamos por retorno.",
+@@ -10,13 +10,13 @@ export default {
    "how.st2.d": "2 semanas",
--  "how.st3.h": "Piloto",
-+  "how.st3.h": "Construcción",
+   "how.st3.h": "Construcción",
    "how.st3.p": "Construimos un proceso real, lo medimos contra la métrica acordada y lo documentamos.",
--  "how.st3.d": "6 a 8 semanas",
-+  "how.st3.d": "4 a 8 semanas",
+-  "how.st3.d": "4 a 8 semanas",
++  "how.st3.d": "5 a 10 semanas",
    "how.st4.h": "Soporte y escala",
    "how.st4.p": "Mantenemos lo que funciona y extendemos a nuevos procesos.",
    "how.st4.d": "Mensual",
    "how.out": "Recibes",
    "how.st1.out": "Una respuesta clara: si te conviene y por dónde empezar.",
    "how.st2.out": "Un plan priorizado con retorno estimado.",
--  "how.st3.out": "Un proceso funcionando, con capacitación y documentación.",
--  "how.st4.out": "Revisión mensual de registros y 8 horas de mejora.",
-+  "how.st3.out": "Un proceso funcionando, medido y documentado.",
-+  "how.st4.out": "Revisión mensual de accesos y 3 horas de mejora.",
+-  "how.st3.out": "Un proceso funcionando, medido y documentado.",
++  "how.st3.out": "Un proceso funcionando y medido, con tu equipo capacitado.",
+   "how.st4.out": "Revisión mensual de accesos y 3 horas de mejora.",
  }
 diff --git a/src/content/es/pricing.js b/src/content/es/pricing.js
-index fee33ff..dc074db 100644
+index dc074db..fdd0006 100644
 --- a/src/content/es/pricing.js
 +++ b/src/content/es/pricing.js
-@@ -1,45 +1,57 @@
+@@ -1,8 +1,8 @@
  // ES copy: pricing. Same keys in the other language folder.
  export default {
--  "pricing.eyebrow": "Servicios y precios",
-+  "pricing.eyebrow": "Paquetes y precios",
+-  "pricing.eyebrow": "Paquetes y precios",
++  "pricing.eyebrow": "Precios",
    "pricing.h2": "Precios claros, *antes de empezar*",
--  "pricing.lead": "Todos los valores están en pesos colombianos y no incluyen IVA. El alcance se cierra por escrito antes de empezar.",
-+  "pricing.lead": "Cada paquete resuelve un solo proceso de tu empresa. Los valores están en pesos colombianos y no incluyen IVA.",
+-  "pricing.lead": "Cada paquete resuelve un solo proceso de tu empresa. Los valores están en pesos colombianos y no incluyen IVA.",
++  "pricing.lead": "Cada automatización tiene un precio base, un pago mensual y un pago por resultado. Todos los casos usan IA. Los valores son estimados, están en pesos colombianos y no incluyen IVA.",
    "pricing.tab.co": "Empresas",
    "pricing.tab.sb": "Pequeño negocio",
    "pricing.free.h": "Llamada inicial",
-   "pricing.free.p": "Una hora para entender tu operación y decirte si la IA tiene sentido. Sin costo ni compromiso.",
+@@ -10,44 +10,65 @@ export default {
    "pricing.free.price": "Gratis",
    "pricing.free.cta": "Agendar llamada",
--  "pricing.unit.range": "COP + IVA",
-+  "pricing.unit.once": "COP + IVA, pago único",
-   "pricing.unit.month": "COP al mes + IVA",
--  "pricing.typical": "Valor típico: {v}",
-+  "pricing.unit.hour": "COP por hora + IVA",
-+  "pricing.from": "Desde",
-+  "pricing.weeks": "{a} a {b} semanas",
-   "pricing.rec": "Recomendado para empezar",
--  "pricing.credited": "Se abona al piloto",
+   "pricing.unit.once": "COP + IVA, pago único",
+-  "pricing.unit.month": "COP al mes + IVA",
+   "pricing.unit.hour": "COP por hora + IVA",
+   "pricing.from": "Desde",
+   "pricing.weeks": "{a} a {b} semanas",
+-  "pricing.rec": "Recomendado para empezar",
    "pricing.cta": "Solicitar propuesta",
--  "pricing.c1.h": "Diagnóstico de IA y riesgo de datos",
--  "pricing.c1.p": "Qué automatizar, con qué datos y qué proteger.",
--  "pricing.c1.b1": "Mapa de procesos candidatos",
--  "pricing.c1.b2": "Revisión de datos y riesgos",
--  "pricing.c1.b3": "Plan priorizado con retorno estimado",
--  "pricing.c1.dur": "2 semanas",
--  "pricing.c2.h": "Piloto de un proceso",
--  "pricing.c2.p": "Un proceso real en producción, medido contra una métrica acordada.",
--  "pricing.c2.b1": "Alcance y métrica de éxito por escrito",
--  "pricing.c2.b2": "Registro de consultas y control de datos",
--  "pricing.c2.b3": "Capacitación y documentación",
--  "pricing.c2.dur": "6 a 8 semanas",
--  "pricing.c3.h": "Desarrollo a la medida",
--  "pricing.c3.p": "Integración de la IA a tus sistemas y a varios procesos.",
--  "pricing.c3.b1": "Integración con tus herramientas",
--  "pricing.c3.b2": "Pruebas, seguridad y documentación",
--  "pricing.c3.b3": "Entrega por etapas",
--  "pricing.c3.dur": "Según el alcance",
--  "pricing.c4.h": "Soporte mensual",
--  "pricing.c4.p": "Operación segura y mejora continua.",
--  "pricing.c4.b1": "Revisión mensual de registros de acceso",
--  "pricing.c4.b2": "8 horas de mejora al mes",
--  "pricing.c4.b3": "Atención de incidentes",
--  "pricing.c4.dur": "Mensual",
--  "pricing.extra": "Horas adicionales fuera del alcance: de ${min} a ${max} COP por hora + IVA.",
-+  "pricing.p1.h": "Básico",
-+  "pricing.p1.p": "Una tarea repetitiva automatizada con reglas, sin IA.",
-+  "pricing.p1.b1": "Flujo, reglas y manejo de errores",
-+  "pricing.p1.b2": "Medición del antes y el después",
-+  "pricing.p1.b3": "2 meses de servidores incluidos",
-+  "pricing.p2.h": "Intermedio",
-+  "pricing.p2.p": "Un agente de IA que lee, clasifica o redacta, con aprobación de tu equipo.",
-+  "pricing.p2.b1": "Datos personales protegidos y registro de consultas",
-+  "pricing.p2.b2": "Medición del antes y el después",
-+  "pricing.p2.b3": "2 meses de servidores e IA incluidos",
-+  "pricing.p3.h": "Completo",
-+  "pricing.p3.p": "El agente de IA conectado a tu ERP o CRM.",
-+  "pricing.p3.b1": "Todo lo del Intermedio",
-+  "pricing.p3.b2": "Conexión con un sistema que tenga API",
-+  "pricing.p3.b3": "Una sesión de capacitación para tu equipo",
-+  "pricing.p4.h": "Ampliado",
-+  "pricing.p4.p": "Para procesos que usan dos sistemas y fotos.",
-+  "pricing.p4.b1": "Todo lo del Completo",
-+  "pricing.p4.b2": "Conexión con un segundo sistema",
-+  "pricing.p4.b3": "Módulo para guardar y analizar fotos",
-+  "pricing.up": "¿Empiezas con el Intermedio y luego quieres conectar tu sistema? Pasas al Completo pagando solo la diferencia: {v} + IVA.",
-+  "pricing.r.eyebrow": "Opcional",
-+  "pricing.r.h": "Pago por resultado",
-+  "pricing.r.p": "Si tu proceso ya se mide, podemos sumar una parte variable: entre {min} % y {max} % de la mejora neta comprobada, según el objetivo y el impacto.",
-+  "pricing.r.b1": "Sin mejora comprobada, no pagas la parte variable",
-+  "pricing.r.b2": "Nunca será más de lo que pagaste por el paquete",
-+  "pricing.r.b3": "Se mide cada mes, se paga cada trimestre y dura {m} meses como máximo",
-+  "pricing.x.h": "También puedes contratar",
-+  "pricing.x1.h": "Diagnóstico",
-+  "pricing.x1.p": "Mapa del proceso, riesgos de datos y plan con retorno estimado. Toma 2 semanas.",
-+  "pricing.x2.h": "Soporte mensual",
-+  "pricing.x2.p": "Servidores e IA, alertas, revisión de accesos y 3 horas de mejora.",
-+  "pricing.x3.h": "Módulo de fotos o video",
-+  "pricing.x3.p": "Guardar y analizar archivos dentro de tu solución. El consumo se cobra aparte.",
-+  "pricing.x4.h": "Hora adicional",
-+  "pricing.x4.p": "Trabajo fuera del alcance, aprobado por escrito.",
-   "pricing.sb.h": "Agente de IA para tu negocio",
-   "pricing.sb.p": "Un agente de IA que se encarga de una tarea repetitiva de tu negocio, por una cuota mensual.",
-   "pricing.sb.b1": "Una tarea a elegir contigo, por ejemplo responder preguntas frecuentes de clientes",
-@@ -49,5 +61,5 @@ export default {
+-  "pricing.p1.h": "Básico",
+-  "pricing.p1.p": "Una tarea repetitiva automatizada con reglas, sin IA.",
+-  "pricing.p1.b1": "Flujo, reglas y manejo de errores",
+-  "pricing.p1.b2": "Medición del antes y el después",
+-  "pricing.p1.b3": "2 meses de servidores incluidos",
+-  "pricing.p2.h": "Intermedio",
+-  "pricing.p2.p": "Un agente de IA que lee, clasifica o redacta, con aprobación de tu equipo.",
+-  "pricing.p2.b1": "Datos personales protegidos y registro de consultas",
+-  "pricing.p2.b2": "Medición del antes y el después",
+-  "pricing.p2.b3": "2 meses de servidores e IA incluidos",
+-  "pricing.p3.h": "Completo",
+-  "pricing.p3.p": "El agente de IA conectado a tu ERP o CRM.",
+-  "pricing.p3.b1": "Todo lo del Intermedio",
+-  "pricing.p3.b2": "Conexión con un sistema que tenga API",
+-  "pricing.p3.b3": "Una sesión de capacitación para tu equipo",
+-  "pricing.p4.h": "Ampliado",
+-  "pricing.p4.p": "Para procesos que usan dos sistemas y fotos.",
+-  "pricing.p4.b1": "Todo lo del Completo",
+-  "pricing.p4.b2": "Conexión con un segundo sistema",
+-  "pricing.p4.b3": "Módulo para guardar y analizar fotos",
+-  "pricing.up": "¿Empiezas con el Intermedio y luego quieres conectar tu sistema? Pasas al Completo pagando solo la diferencia: {v} + IVA.",
+-  "pricing.r.eyebrow": "Opcional",
+-  "pricing.r.h": "Pago por resultado",
+-  "pricing.r.p": "Si tu proceso ya se mide, podemos sumar una parte variable: entre {min} % y {max} % de la mejora neta comprobada, según el objetivo y el impacto.",
+-  "pricing.r.b1": "Sin mejora comprobada, no pagas la parte variable",
+-  "pricing.r.b2": "Nunca será más de lo que pagaste por el paquete",
+-  "pricing.r.b3": "Se mide cada mes, se paga cada trimestre y dura {m} meses como máximo",
++  "pricing.list.h": "Casos que hemos detectado y su precio base",
++  "pricing.list.p": "Cada precio incluye 2 meses de servidores e IA. Después pagas {v} + IVA al mes. La IA hace el trabajo y tu equipo lo revisa.",
++  "pricing.list.cta": "Cotizar",
++  "pricing.c1.h": "Responder correos",
++  "pricing.c1.p": "Lee cada correo y deja la respuesta lista para aprobar.",
++  "pricing.c2.h": "Buscar en documentos",
++  "pricing.c2.p": "Le preguntas y responde con la página exacta.",
++  "pricing.c3.h": "Hacer cotizaciones",
++  "pricing.c3.p": "Lee el pedido y deja la cotización lista en tu ERP.",
++  "pricing.c4.h": "Registrar facturas",
++  "pricing.c4.p": "Saca los datos y los pasa a tu programa contable.",
++  "pricing.c5.h": "Pedidos por WhatsApp",
++  "pricing.c5.p": "Atiende al cliente y registra el pedido en tu ERP.",
++  "pricing.c6.h": "Preparar informes",
++  "pricing.c6.p": "Junta datos de dos sistemas y escribe el resumen.",
++  "pricing.list.sub": "{n} casos con IA, desde {v}",
++  "pricing.list.open": "Ver precios",
++  "pricing.list.close": "Ocultar precios",
++  "pricing.other.h": "¿No ves tu caso acá?",
++  "pricing.other.p": "Agenda una llamada gratis de una hora. Nos cuentas qué tarea quieres dejar de hacer a mano, te decimos si la IA puede hacerla y te damos un precio base estimado.",
++  "pricing.other.cta": "Agenda una llamada",
++  "pricing.avg.h": "En promedio, el precio base de una automatización completa es",
++  "pricing.avg.p": "Es el promedio estimado de los {n} casos de la lista e incluye 2 meses de servidores e IA. Después pagas {s} + IVA al mes. A eso se suma el pago por resultado.",
++  "pricing.eg.h": "Ejemplo: hacer cotizaciones",
++  "pricing.eg.p": "Un cliente pide precios por correo. Así queda el proceso:",
++  "pricing.eg.s1": "Lee el correo y saca los productos y las cantidades",
++  "pricing.eg.s2": "Arma la cotización con los precios de tu ERP",
++  "pricing.eg.s3": "Revisa y aprueba la cotización",
++  "pricing.eg.s4": "Guarda la cotización en tu ERP",
++  "pricing.eg.ai": "IA",
++  "pricing.eg.team": "Tu equipo",
++  "pricing.eg.base": "Precio base",
++  "pricing.eg.mon": "Después de 2 meses",
++  "pricing.eg.monv": "{v} al mes",
++  "pricing.eg.res": "Pago por resultado",
++  "pricing.eg.resv": "{min} % a {max} % de la mejora, máximo {v}",
++  "pricing.m.base.h": "1. Precio base, desde",
++  "pricing.m.base.p": "Lo pagas una vez. Cubre el agente de IA, la protección de datos, la medición del antes y el después, la capacitación de tu equipo y 2 meses de servidores e IA.",
++  "pricing.m.mon.h": "2. Pago mensual",
++  "pricing.m.mon.u": "COP + IVA al mes, después de los 2 meses incluidos",
++  "pricing.m.mon.p": "Servidores, IA, alertas, revisión de accesos y 3 horas de mejora. Los 2 meses incluidos cuentan desde que empezamos a construir. Si la entrega tarda más, este pago empieza con la entrega.",
++  "pricing.m.res.h": "3. Pago por resultado",
++  "pricing.m.res.v": "{min} % a {max} %",
++  "pricing.m.res.u": "de la mejora neta comprobada",
++  "pricing.m.res.p": "Depende del objetivo y del impacto. Si no hay mejora comprobada, esta parte es $0. Nunca será más que el precio base.",
++  "pricing.r.h": "Cómo se calcula el pago por resultado",
++  "pricing.r.p": "Se aplica en todos los casos y las reglas quedan por escrito antes de empezar.",
++  "pricing.r.b1": "Medimos tu proceso antes de construir, con al menos 4 semanas de datos",
++  "pricing.r.b2": "Cada mes comparamos el gasto y las ventas con esa medición",
++  "pricing.r.b3": "Restamos lo que pagaste por la base y los pagos mensuales",
++  "pricing.r.b4": "Cobramos el porcentaje cada trimestre, durante {m} meses como máximo",
++  "pricing.r.eg": "Ejemplo inventado: si la mejora neta comprobada del año es de {n} y el porcentaje es 20 %, pagas {v} + IVA.",
+   "pricing.x.h": "También puedes contratar",
+   "pricing.x1.h": "Diagnóstico",
+   "pricing.x1.p": "Mapa del proceso, riesgos de datos y plan con retorno estimado. Toma 2 semanas.",
+-  "pricing.x2.h": "Soporte mensual",
+-  "pricing.x2.p": "Servidores e IA, alertas, revisión de accesos y 3 horas de mejora.",
+   "pricing.x3.h": "Módulo de fotos o video",
+   "pricing.x3.p": "Guardar y analizar archivos dentro de tu solución. El consumo se cobra aparte.",
+   "pricing.x4.h": "Hora adicional",
+@@ -61,5 +82,5 @@ export default {
    "pricing.sb.setup": "Configuración inicial",
    "pricing.sb.monthly": "Cuota mensual",
    "pricing.sb.min": "Compromiso mínimo de {m} meses: {total} + IVA",
--  "pricing.note": "Los rangos dependen del alcance. Después de la llamada o del diagnóstico recibes una cotización cerrada.",
-+  "pricing.note": "El alcance y el precio se confirman por escrito antes de empezar. Más procesos, cámaras 24/7 y aplicaciones completas se cotizan aparte.",
+-  "pricing.note": "El alcance y el precio se confirman por escrito antes de empezar. Más procesos, cámaras 24/7 y aplicaciones completas se cotizan aparte.",
++  "pricing.note": "El alcance, el precio base y el porcentaje por resultado se confirman por escrito antes de empezar. Más sistemas, cámaras 24/7 y aplicaciones completas se cotizan aparte.",
  }
-diff --git a/src/content/es/services.js b/src/content/es/services.js
-deleted file mode 100644
-index 0116cf3..0000000
---- a/src/content/es/services.js
-+++ /dev/null
-@@ -1,27 +0,0 @@
--// ES copy: services. Same keys in the other language folder.
--export default {
--  "services.eyebrow": "Servicios",
--  "services.h2": "De la primera idea *a la IA funcionando*",
--  "services.lead": "Empiezas por un paso pequeño y decides cada etapa con información real.",
--  "services.from": "Desde",
--  "services.s1.h": "Diagnóstico de IA y riesgo de datos",
--  "services.s1.p": "Dos semanas para saber qué procesos conviene automatizar y qué debes proteger.",
--  "services.s1.b1": "Mapa de procesos candidatos",
--  "services.s1.b2": "Revisión de datos y riesgos",
--  "services.s1.b3": "Plan priorizado con retorno estimado",
--  "services.s2.h": "Piloto de un proceso",
--  "services.s2.p": "Un proceso real funcionando, medido y documentado.",
--  "services.s2.b1": "Alcance y métrica de éxito por escrito",
--  "services.s2.b2": "Registro de consultas y control de datos",
--  "services.s2.b3": "Capacitación de tu equipo",
--  "services.s3.h": "Desarrollo a la medida",
--  "services.s3.p": "Integramos la IA a tus sistemas y a varios procesos.",
--  "services.s3.b1": "Integración con tus herramientas",
--  "services.s3.b2": "Pruebas y documentación",
--  "services.s3.b3": "Entrega por etapas",
--  "services.s4.h": "Soporte mensual",
--  "services.s4.p": "Mantenemos la solución viva, segura y mejorando.",
--  "services.s4.b1": "Revisión mensual de registros de acceso",
--  "services.s4.b2": "Horas de mejora incluidas",
--  "services.s4.b3": "Atención de incidentes",
--}
 diff --git a/src/content/es/shell.js b/src/content/es/shell.js
-index 9c2a7b1..7181989 100644
+index 7181989..a81fe34 100644
 --- a/src/content/es/shell.js
 +++ b/src/content/es/shell.js
 @@ -1,7 +1,7 @@
  // ES copy: shell. Same keys in the other language folder.
  export default {
--  "meta.title": "ELAPTRA | IA para empresas, auditable y a precio fijo",
--  "meta.desc": "Consultoría de IA para empresas en Colombia: diagnóstico, pilotos en 6 a 8 semanas y soporte mensual, con protección de datos y precios fijos en pesos.",
-+  "meta.title": "ELAPTRA | IA para empresas, auditable y con precios claros",
-+  "meta.desc": "Consultoría de IA para empresas en Colombia: un proceso funcionando en 4 a 8 semanas y soporte mensual, con protección de datos y precios claros en pesos.",
+   "meta.title": "ELAPTRA | IA para empresas, auditable y con precios claros",
+-  "meta.desc": "Consultoría de IA para empresas en Colombia: un proceso funcionando en 4 a 8 semanas y soporte mensual, con protección de datos y precios claros en pesos.",
++  "meta.desc": "Consultoría de IA para empresas en Colombia: un proceso funcionando en 5 a 10 semanas y soporte mensual, con protección de datos y precios claros en pesos.",
    "nav.skip": "Saltar al contenido",
    "nav.menu": "Abrir menú",
    "nav.demo": "Demo",
 diff --git a/src/content/es/value.js b/src/content/es/value.js
-index e7d6abd..d371a8a 100644
+index d371a8a..4b7cabb 100644
 --- a/src/content/es/value.js
 +++ b/src/content/es/value.js
 @@ -8,7 +8,7 @@ export default {
    "value.p2.h": "Datos protegidos",
    "value.p2.p": "Ocultamos datos personales antes de enviarlos a un modelo y trabajamos alineados con la Ley 1581 de 2012.",
    "value.p3.h": "Resultados en semanas",
--  "value.p3.p": "Un proceso real funcionando en 6 a 8 semanas, con una métrica de éxito acordada de antemano.",
-+  "value.p3.p": "Un proceso real funcionando en 4 a 8 semanas, con una métrica de éxito acordada de antemano.",
+-  "value.p3.p": "Un proceso real funcionando en 4 a 8 semanas, con una métrica de éxito acordada de antemano.",
++  "value.p3.p": "Un proceso real funcionando en 5 a 10 semanas, con una métrica de éxito acordada de antemano.",
    "value.p4.h": "Precio claro en pesos",
-   "value.p4.p": "Alcance y precio cerrados por escrito antes de empezar, en pesos colombianos.",
+-  "value.p4.p": "Alcance y precio cerrados por escrito antes de empezar, en pesos colombianos.",
++  "value.p4.p": "Alcance, precio base y regla del pago por resultado por escrito antes de empezar, en pesos colombianos.",
  }
 diff --git a/src/data/prices.js b/src/data/prices.js
-index 1ffd93c..1a1e668 100644
+index 1a1e668..6260f1d 100644
 --- a/src/data/prices.js
 +++ b/src/data/prices.js
-@@ -1,10 +1,19 @@
--// All prices in COP, VAT (IVA) not included. Working hypotheses from the Bogotá market study:
--// confirm them before publishing. Change a number here and every place that shows it updates.
-+// All prices in COP, VAT (IVA) not included. Change a number here and every place that shows it updates.
-+// Packages cover ONE process. weeks = [min, max]. from: true prints "Desde" / "From" above the price.
-+const packages = {
-+  basic: { price: 8600000, weeks: [4, 5] },
-+  intermediate: { price: 12100000, weeks: [5, 6] },
-+  complete: { price: 16500000, weeks: [7, 8] },
-+  extended: { price: 23500000, weeks: [11, 13], from: true },
-+}
+@@ -1,19 +1,34 @@
+ // All prices in COP, VAT (IVA) not included. Change a number here and every place that shows it updates.
+-// Packages cover ONE process. weeks = [min, max]. from: true prints "Desde" / "From" above the price.
+-const packages = {
+-  basic: { price: 8600000, weeks: [4, 5] },
+-  intermediate: { price: 12100000, weeks: [5, 6] },
+-  complete: { price: 16500000, weeks: [7, 8] },
+-  extended: { price: 23500000, weeks: [11, 13], from: true },
+-}
++// These are BASE prices: every case also has a monthly payment (`support`) and pay by result (`result`).
++// Every case is one task done with AI. systems = client programs we connect: each one adds SYSTEM to BASE.
++// The lowest price and the average on the page are computed from this list.
++const BASE = 13100000
++const SYSTEM = 3400000
++const WEEKS = [[5, 6], [7, 8], [9, 10]] // delivery time, by number of systems
 +
++// id: sent with the contact form (it must exist in PLANS of api/contact.js). k: copy keys pricing.<k>.*
++const cases = [
++  { id: 'emails', k: 'c1', systems: 0 },
++  { id: 'documents', k: 'c2', systems: 0 },
++  { id: 'quotes', k: 'c3', systems: 1 },
++  { id: 'invoices', k: 'c4', systems: 1 },
++  { id: 'orders', k: 'c5', systems: 2 },
++  { id: 'reports', k: 'c6', systems: 2 },
++].map((c) => ({ ...c, price: BASE + c.systems * SYSTEM, weeks: WEEKS[c.systems] }))
++
++const prices = cases.map((c) => c.price)
++const lowest = Math.min(...prices)
++const average = Math.round(prices.reduce((sum, p) => sum + p, 0) / prices.length / 100000) * 100000
+ 
  export const PRICES = {
--  assessment: { min: 5000000, max: 8000000 },
--  pilot: { min: 12000000, max: 20000000, typical: 15000000 },
--  build: { min: 30000000, max: 60000000, typical: 40000000 },
--  support: { min: 2000000, max: 3500000, typical: 2500000 },
-+  packages,
-+  calculator: { min: packages.basic.price, max: packages.complete.price }, // range for the payback estimate
-+  assessment: 5200000,
-+  support: 2250000, // per month
-+  extraHour: 200000,
-+  mediaModule: 3600000, // photo module; the video module costs more
-+  result: { min: 10, max: 25, months: 12 }, // optional pay-by-result, in % of the net benefit
+-  packages,
+-  calculator: { min: packages.basic.price, max: packages.complete.price }, // range for the payback estimate
++  cases,
++  lowest,
++  average,
++  calculator: { min: lowest, max: Math.max(...prices) }, // range for the payback estimate
+   assessment: 5200000,
+-  support: 2250000, // per month
++  support: 2250000, // monthly payment (servers, AI and support), after the 2 months included in every base price
+   extraHour: 200000,
+   mediaModule: 3600000, // photo module; the video module costs more
+-  result: { min: 10, max: 25, months: 12 }, // optional pay-by-result, in % of the net benefit
++  result: { min: 10, max: 25, months: 12 }, // pay by result, in every case: % of the proven net improvement, never more than the base price
    smallBiz: { setup: 2500000, monthly: 390000, minMonths: 4 },
--  extraHour: { min: 180000, max: 250000 },
  }
